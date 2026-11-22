@@ -19,7 +19,16 @@ export const LIMITS = {
     maxBytes: 3 * 1024 * 1024,
     userAgentToken: "PebbleBot",
   },
-  chunk: { targetTokens: 500, overlapTokens: 50, maxTokens: 800 },
+  /**
+   * Smaller chunks keep one topic each, which makes short questions match them better.
+   * Every chunk also starts with its source title (see the ingest job).
+   */
+  chunk: { targetTokens: 300, overlapTokens: 40, maxTokens: 500 },
+  /**
+   * Bump when chunking or embedding input changes. It is mixed into the content hash, so a
+   * source re-synced after a bump is re-indexed instead of being skipped as "unchanged".
+   */
+  index: { version: 2 },
   embedding: {
     model: "text-embedding-3-small",
     dimensions: 1536,
@@ -34,8 +43,12 @@ export const LIMITS = {
     historyMessages: 6,
     /** Chunks fetched per question. */
     topK: 8,
-    /** Below this cosine similarity a chunk is treated as unrelated. */
-    minSimilarity: 0.3,
+    /**
+     * Below this cosine similarity a chunk is treated as unrelated. Kept low on purpose:
+     * short questions score low even against the right passage, and the model's own
+     * "no answer" rule is the real safety net, so over-filtering only hides good answers.
+     */
+    minSimilarity: 0.2,
     /** Tokens of source text placed in the prompt. */
     maxContextTokens: 3500,
     maxOutputTokens: 600,

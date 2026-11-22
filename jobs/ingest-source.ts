@@ -6,7 +6,7 @@ import { logger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getEmbeddingProvider, EmbeddingError } from "@/server/ai/embeddings";
 import { CrawlError } from "@/server/ingestion/crawler/safe-fetch";
-import { chunkText } from "@/server/ingestion/chunking/chunker";
+import { addContextHeader, chunkText } from "@/server/ingestion/chunking/chunker";
 import { hashText } from "@/server/ingestion/normalize";
 import { ParseError } from "@/server/ingestion/parsers/documents";
 import { extractSource, IngestionError } from "@/server/ingestion/pipeline";
@@ -157,7 +157,9 @@ export const ingestSource = inngest.createFunction(
 
         await deleteInactiveDocuments(admin, scope);
         const extracted = await extractSource(admin, source);
-        const contentHash = hashText(extracted.text);
+        // The index version is part of the hash: after chunking or embedding rules change,
+        // a re-sync rebuilds the index instead of being skipped as "unchanged".
+        const contentHash = hashText(`index-v${LIMITS.index.version}\n${extracted.text}`);
 
         // unchanged content: keep the live version, skip the embedding cost
         const liveHash = await getActiveDocumentHash(admin, scope);
@@ -165,7 +167,10 @@ export const ingestSource = inngest.createFunction(
           return { unchanged: true as const, documentId: null, chunkCount: 0 };
         }
 
-        const chunks = chunkText(extracted.text);
+        // Every chunk starts with its source title, so a chunk about "links and accounts"
+        // still says which page or document it belongs to (written answers already do).
+        const header = source.type === "faq" ? null : (extracted.title ?? source.title);
+        const chunks = addContextHeader(chunkText(extracted.text), header);
         if (chunks.length === 0) throw new IngestionError("No readable text was found.");
 
         const documentId = await insertDocument(admin, scope, {

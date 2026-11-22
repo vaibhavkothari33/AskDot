@@ -99,3 +99,39 @@ describe("chunkText", () => {
     expect(() => chunkText("x", { targetTokens: 500, maxTokens: 100 })).toThrow();
   });
 });
+
+import { addContextHeader } from "@/server/ingestion/chunking/chunker";
+import { LIMITS } from "@/lib/limits";
+
+describe("addContextHeader", () => {
+  it("starts every chunk with the source title and recomputes token counts", () => {
+    const chunks = chunkText("Links: X @a, Instagram @b.\n\nCourses: Python.", {
+      targetTokens: 8,
+      overlapTokens: 2,
+      maxTokens: 20,
+    });
+    const out = addContextHeader(chunks, "  Sythra   links\nand accounts ");
+    expect(out.length).toBe(chunks.length);
+    for (const c of out) {
+      expect(c.content.startsWith("Sythra links and accounts\n\n")).toBe(true);
+      expect(c.tokenCount).toBe(countTokens(c.content));
+    }
+  });
+  it("leaves chunks alone without a header, and caps very long headers", () => {
+    const chunks = chunkText("Hello there.");
+    expect(addContextHeader(chunks, null)).toEqual(chunks);
+    expect(addContextHeader(chunks, "   ")).toEqual(chunks);
+    expect(
+      addContextHeader(chunks, "x".repeat(500))[0].content.split("\n\n")[0],
+    ).toHaveLength(120);
+  });
+});
+
+describe("indexing settings", () => {
+  it("uses smaller, topic-focused chunks and a lower similarity cutoff, with a versioned index", () => {
+    expect(LIMITS.chunk.targetTokens).toBeLessThanOrEqual(300);
+    expect(LIMITS.chunk.maxTokens).toBeLessThanOrEqual(500);
+    expect(LIMITS.chat.minSimilarity).toBeLessThanOrEqual(0.2);
+    expect(LIMITS.index.version).toBeGreaterThanOrEqual(2);
+  });
+});

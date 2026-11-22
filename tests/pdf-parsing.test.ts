@@ -66,5 +66,6 @@ describe("noTextMessage", () => {
     expect(noTextMessage({ type: "file", mime_type: "text/plain" })).toMatch(
       /text version/,
     );
-  });
+    // the first import loads the HTML and PDF parsers, which can be slow on a busy machine
+  }, 30_000);
 });

@@ -147,3 +147,20 @@ export function chunkText(
   flush();
   return chunks;
 }
+
+/**
+ * Starts every chunk with its source title. A passage such as "X: @handle, Instagram:
+ * @handle" says little on its own; with "Sythra: links and accounts" above it, a question
+ * about social media matches it far better. Token counts are recomputed with the header.
+ */
+export function addContextHeader(
+  chunks: TextChunk[],
+  header: string | null,
+): TextChunk[] {
+  const h = header?.replace(/\s+/g, " ").trim().slice(0, 120);
+  if (!h) return chunks;
+  return chunks.map((c) => {
+    const content = `${h}\n\n${c.content}`;
+    return { ...c, content, tokenCount: countTokens(content) };
+  });
+}

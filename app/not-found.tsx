@@ -29,6 +29,7 @@ export default function NotFound() {
       footer={
         <Crowd
           className="max-w-3xl"
+          eager
           bubbles={[{ x: 50, text: "Sorry, I couldn't find that page.", delay: 500 }]}
         />
       }

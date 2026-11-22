@@ -18,9 +18,12 @@ export interface CrowdBubble {
 export function Crowd({
   bubbles,
   className = "max-w-5xl",
+  eager = false,
 }: {
   bubbles: CrowdBubble[];
   className?: string;
+  /** Load immediately (use when the illustration is above the fold). */
+  eager?: boolean;
 }) {
   return (
     <div className={`relative mx-auto w-full pt-20 sm:pt-24 ${className}`}>
@@ -47,7 +50,7 @@ export function Crowd({
         width={2172}
         height={632}
         sizes="(min-width: 1024px) 1024px, 100vw"
-        quality={80}
+        loading={eager ? "eager" : "lazy"}
         className="block h-auto w-full dark:invert"
       />
     </div>

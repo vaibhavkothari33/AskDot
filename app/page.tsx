@@ -44,7 +44,7 @@ export default function Home() {
   return (
     <>
       <SiteHeader />
-      <main className="flex-1">
+      <main>
         {/* Hero */}
         <section className="mx-auto flex w-full max-w-3xl flex-col items-center px-4 pt-14 text-center sm:px-6 sm:pt-20">
           <Reveal>

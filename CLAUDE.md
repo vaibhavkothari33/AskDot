@@ -220,7 +220,8 @@ Data isolation requirements
 - Use composite foreign keys or equivalent database constraints where practical to prevent mismatched workspace/assistant relationships.
 6. MVP functional requirements
 Authentication and workspace
-- Sign up, sign in, sign out, password recovery.
+- Sign in with Google only (Supabase Auth, Google provider). No email/password, so no password recovery. The Email provider stays disabled in Supabase.
+- Sign up happens implicitly on first Google sign-in. Sign out.
 - Create a workspace.
 - Workspace owner role for MVP.
 - Protect dashboard routes and server APIs.

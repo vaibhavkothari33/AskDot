@@ -15,10 +15,12 @@ interface Props {
   assistantId: string;
   status: AssistantStatus;
   knowledge: { total: number; completed: number; active: number };
+  /** Conversations (preview chats) started with this assistant. */
+  conversations: number;
 }
 
 /** The road to a live assistant. Steps that aren't built yet say so. */
-export function SetupChecklist({ assistantId, status, knowledge }: Props) {
+export function SetupChecklist({ assistantId, status, knowledge, conversations }: Props) {
   const knowledgeHref = `/dashboard/assistants/${assistantId}/knowledge`;
   const knowledgeNote =
     knowledge.completed > 0
@@ -37,7 +39,17 @@ export function SetupChecklist({ assistantId, status, knowledge }: Props) {
       state: knowledge.completed > 0 ? "done" : "todo",
       href: knowledgeHref,
     },
-    { title: "Test in preview", note: "Coming soon", state: "soon" },
+    {
+      title: "Test in preview",
+      note:
+        conversations > 0
+          ? "Tried it out"
+          : knowledge.completed > 0
+            ? "Ask it a question"
+            : "Add knowledge first",
+      state: conversations > 0 ? "done" : "todo",
+      href: `/dashboard/assistants/${assistantId}/preview`,
+    },
     {
       title: "Install on your site",
       note: status === "published" ? "Published, widget coming soon" : "Coming soon",

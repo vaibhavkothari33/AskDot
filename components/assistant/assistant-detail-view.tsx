@@ -13,11 +13,17 @@ import type { Assistant } from "@/types/assistant";
 interface Props {
   assistant: Assistant;
   knowledge: { total: number; completed: number; active: number };
+  conversations: number;
   updateAction: (prev: FormState, fd: FormData) => Promise<FormState>;
 }
 
 /** Presentational: the page fetches data and passes it in. */
-export function AssistantDetailView({ assistant, updateAction, knowledge }: Props) {
+export function AssistantDetailView({
+  assistant,
+  updateAction,
+  knowledge,
+  conversations,
+}: Props) {
   return (
     <>
       <PageHeader
@@ -38,6 +44,7 @@ export function AssistantDetailView({ assistant, updateAction, knowledge }: Prop
         assistantId={assistant.id}
         status={assistant.status}
         knowledge={knowledge}
+        conversations={conversations}
       />
 
       <div className="divide-border divide-y">

@@ -6,6 +6,7 @@ import { requireWorkspaceContext } from "@/lib/auth/session";
 import { AppError } from "@/lib/errors";
 import { uuidSchema } from "@/lib/validation/assistants";
 import { getAssistantOrThrow } from "@/server/services/assistants";
+import { conversationCount } from "@/server/services/conversations";
 import { knowledgeSummary } from "@/server/services/knowledge";
 
 export const metadata: Metadata = { title: "Assistant" };
@@ -29,6 +30,7 @@ export default async function AssistantPage(
     <AssistantDetailView
       assistant={assistant}
       knowledge={await knowledgeSummary(ctx, assistant.id)}
+      conversations={await conversationCount(ctx, assistant.id)}
       updateAction={updateAssistantAction.bind(null, assistant.id)}
     />
   );

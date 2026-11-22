@@ -15,6 +15,11 @@ export function AssistantTabs({ assistantId }: { assistantId: string }) {
       label: "Knowledge",
       active: pathname.startsWith(`${base}/knowledge`),
     },
+    {
+      href: `${base}/preview`,
+      label: "Preview",
+      active: pathname.startsWith(`${base}/preview`),
+    },
   ];
   return (
     <nav

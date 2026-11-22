@@ -28,3 +28,21 @@ export function getServerEnv(): ServerEnv {
   }
   return cached;
 }
+
+/** AI provider settings. Separate so the app still runs before a key is added. */
+const aiSchema = z.object({
+  OPENAI_API_KEY: z.string().min(1, "OPENAI_API_KEY is required for embeddings"),
+});
+
+let aiCached: z.infer<typeof aiSchema> | undefined;
+
+export function getAiEnv() {
+  if (!aiCached) {
+    const parsed = aiSchema.safeParse(process.env);
+    if (!parsed.success) {
+      throw new Error("OPENAI_API_KEY is not set");
+    }
+    aiCached = parsed.data;
+  }
+  return aiCached;
+}

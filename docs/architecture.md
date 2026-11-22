@@ -72,3 +72,30 @@ Tokens in `app/globals.css`. Light default; dark via `prefers-color-scheme`, ove
 1. Run `supabase/migrations/0003_knowledge.sql` in the Supabase SQL editor, then `supabase/tests/rls_knowledge.sql`.
 2. Put `OPENAI_API_KEY` in `.env.local` (server only).
 3. `npm run dev`, and in a second terminal `npx inngest-cli@latest dev`. The Inngest UI is at http://localhost:8288 and finds the app at `/api/inngest`.
+
+## Phase 3: AI chat
+
+**Flow** (`server/services/chat.ts`). `POST /api/v1/assistants/:id/chat` validates input, rate-limits, checks membership, creates or continues a conversation and records the customer's message (`prepareChat`). Anything that can fail with a normal HTTP error happens before streaming starts. Then `runChat` streams Server-Sent Events: `meta`, `delta`, `done` or `error`.
+
+1. **Retrieve.** The question (plus the previous question for short follow-ups) is embedded and searched with `match_chunks`, which filters by workspace AND assistant, live chunks only, sources not paused. The retriever re-checks every returned row's scope and drops mismatches.
+2. **Gate.** Chunks below `LIMITS.chat.minSimilarity` (0.30) are treated as unrelated. If none remain, the owner's fallback message is returned **without calling the model**.
+3. **Prompt** (`server/ai/prompts`). The system message holds only trusted text (the owner's settings and the rules). Retrieved text and the customer's message go in the user turn as delimited, neutralised data, so injected instructions never reach the system role. The model replies with `[[NO_ANSWER]]` when the sources do not contain the answer; a streaming gate swaps that for the owner's fallback.
+4. **Generate** through the `ChatModel` adapter (OpenAI `gpt-4.1-mini`, streaming). One retry on transient connection failures, none after streaming starts. Client disconnects abort the provider request.
+5. **Persist.** Every assistant message stores model, tokens, latency, estimated cost, the sources shown, a retrieval trace (chunk ids and similarities) and whether the fallback was used. Failures are stored too, with a safe error code.
+
+**Safety properties, each covered by tests** (`tests/chat-*.test.ts`): retrieved text never appears in the system message; fake `<source>`/`<question>` blocks and a fake no-answer marker are defanged; other tenants' content never reaches the model; foreign assistants and conversations are refused; duplicate message ids are rejected; provider errors become safe messages (no keys, provider text or config details); logs contain only status and error codes.
+
+**Rendering.** Replies are plain text (the model is told not to use markdown). The UI renders them as text, turns `[n]` into badges, and only links `http(s)` source URLs, so reply content can never inject markup.
+
+**Evaluation.** See `docs/chat-evaluation.md`.
+
+**Tuning knobs** (all in `lib/limits.ts`): similarity threshold, top-k, context budget, history length, output tokens, rate limit, pricing used for cost estimates.
+
+**Known limitations.**
+
+- The rate limiter is in memory (one instance). The public widget (Phase 4) needs a shared store.
+- A failed turn leaves the customer's message stored without a reply, and "Try again" sends it as a new message. The model therefore sees the question twice in that rare case. Harmless, but worth cleaning up when conversation history is reviewed in Phase 5.
+- No conversation list UI yet (the API exists: `GET /api/v1/conversations`); that is Phase 5.
+- The similarity threshold is a starting value. Tune it using the stored retrieval traces.
+
+**Local run book.** Run `supabase/migrations/0004_chat.sql`, then `supabase/tests/rls_chat.sql` (expect five `PASS` notices). No new environment variables.

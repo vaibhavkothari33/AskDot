@@ -3,11 +3,13 @@ import { z } from "zod";
 
 /**
  * Validated server-side environment. Secrets live here only.
- * Phase 0 has no required variables; add each one in the phase that uses it
- * (Supabase in Phase 1, AI providers in Phase 3, etc.) and fail fast.
+ * Add each variable in the phase that uses it and fail fast.
  */
 const serverSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  NEXT_PUBLIC_SUPABASE_URL: z.string().url(),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
 });
 
 export type ServerEnv = z.infer<typeof serverSchema>;

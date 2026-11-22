@@ -47,8 +47,8 @@ export function OnboardingForm() {
           {state.error}
         </p>
       )}
-      <Button type="submit" className="w-full" loading={pending}>
-        Create workspace
+      <Button type="submit" className="h-12 w-full" loading={pending}>
+        Continue
       </Button>
     </form>
   );

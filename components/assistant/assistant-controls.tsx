@@ -8,7 +8,8 @@ import {
 } from "@/features/assistants/actions";
 import type { AssistantStatus } from "@/types/assistant";
 
-export function AssistantControls({
+/** Publish / pause / resume. Lives in the page header. */
+export function StatusControl({
   assistantId,
   status,
 }: {
@@ -16,7 +17,6 @@ export function AssistantControls({
   status: AssistantStatus;
 }) {
   const [pending, start] = useTransition();
-  const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   function setStatus(next: AssistantStatus) {
@@ -27,6 +27,32 @@ export function AssistantControls({
     });
   }
 
+  return (
+    <div className="flex flex-col items-end gap-1">
+      {status === "published" ? (
+        <Button variant="outline" loading={pending} onClick={() => setStatus("paused")}>
+          Pause
+        </Button>
+      ) : (
+        <Button loading={pending} onClick={() => setStatus("published")}>
+          {status === "paused" ? "Resume" : "Publish"}
+        </Button>
+      )}
+      {error && (
+        <p role="alert" className="text-danger text-xs">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Two-step delete so it can't be triggered by one stray click. */
+export function DeleteControl({ assistantId }: { assistantId: string }) {
+  const [pending, start] = useTransition();
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
   function remove() {
     setError(null);
     start(async () => {
@@ -36,42 +62,30 @@ export function AssistantControls({
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-3">
-        {status !== "published" && (
-          <Button loading={pending} onClick={() => setStatus("published")}>
-            {status === "paused" ? "Resume" : "Publish"}
+    <div className="space-y-2">
+      {!confirming ? (
+        <Button
+          variant="outline"
+          className="text-danger"
+          onClick={() => setConfirming(true)}
+        >
+          Delete assistant
+        </Button>
+      ) : (
+        <div
+          role="alertdialog"
+          aria-label="Confirm delete"
+          className="flex flex-wrap items-center gap-2"
+        >
+          <span className="text-sm">Delete permanently?</span>
+          <Button variant="destructive" size="sm" loading={pending} onClick={remove}>
+            Yes, delete
           </Button>
-        )}
-        {status === "published" && (
-          <Button variant="outline" loading={pending} onClick={() => setStatus("paused")}>
-            Pause
+          <Button variant="outline" size="sm" onClick={() => setConfirming(false)}>
+            Cancel
           </Button>
-        )}
-        {!confirming ? (
-          <Button
-            variant="ghost"
-            className="text-danger"
-            onClick={() => setConfirming(true)}
-          >
-            Delete
-          </Button>
-        ) : (
-          <div
-            role="alertdialog"
-            aria-label="Confirm delete"
-            className="flex items-center gap-2"
-          >
-            <span className="text-sm">Delete permanently?</span>
-            <Button variant="destructive" size="sm" loading={pending} onClick={remove}>
-              Yes, delete
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setConfirming(false)}>
-              Cancel
-            </Button>
-          </div>
-        )}
-      </div>
+        </div>
+      )}
       {error && (
         <p role="alert" className="text-danger text-sm">
           {error}

@@ -29,5 +29,5 @@ export async function createWorkspaceAction(
     });
     return { error: "Could not create your workspace. Please try again." };
   }
-  redirect("/dashboard/assistants");
+  redirect("/onboarding/assistant");
 }

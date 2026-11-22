@@ -20,12 +20,12 @@ export function WidgetPreview() {
           </span>
         </div>
         <div className="relative min-h-[26rem] p-6 sm:p-8">
-          <div aria-hidden className="max-w-xs space-y-3">
+          <div aria-hidden className="space-y-3">
             <div className="bg-surface-muted h-3 w-24 rounded-full" />
-            <div className="bg-foreground/90 h-6 w-64 rounded-md" />
-            <div className="bg-foreground/90 h-6 w-48 rounded-md" />
-            <div className="bg-surface-muted h-3 w-56 rounded-full" />
-            <div className="bg-surface-muted h-3 w-44 rounded-full" />
+            <div className="bg-foreground/90 h-6 w-36 rounded-md" />
+            <div className="bg-foreground/90 h-6 w-28 rounded-md" />
+            <div className="bg-surface-muted h-3 w-32 rounded-full" />
+            <div className="bg-surface-muted h-3 w-24 rounded-full" />
           </div>
 
           <div className="border-border bg-surface absolute right-4 bottom-4 left-4 rounded-2xl border sm:left-auto sm:w-80">
@@ -64,7 +64,7 @@ export function WidgetPreview() {
 
       {/* Dashboard: sources with honest status */}
       <figure
-        className="border-border bg-surface rounded-[18px] border p-5 sm:p-6"
+        className="border-border bg-surface flex flex-col rounded-[18px] border p-5 sm:p-6"
         aria-label="Example of the knowledge sources list in the dashboard"
       >
         <figcaption className="mb-4">
@@ -109,6 +109,9 @@ export function WidgetPreview() {
             </li>
           ))}
         </ul>
+        <p className="text-muted-foreground border-border mt-auto border-t pt-4 text-xs">
+          Retry or remove a failed source at any time.
+        </p>
       </figure>
     </div>
   );

@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { AuthSplit } from "@/components/auth/auth-split";
 import { GoogleButton } from "@/components/auth/google-button";
-import { Card } from "@/components/ui/card";
-import { productConfig } from "@/lib/config";
+import { Reveal } from "@/components/motion/reveal";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -14,29 +14,43 @@ async function LoginError({
   const { error } = await searchParams;
   if (!error) return null;
   return (
-    <p role="alert" className="text-danger mb-4 text-sm">
-      Sign-in failed. Please try again.
+    <p
+      role="alert"
+      className="border-danger/30 text-danger mb-4 rounded-lg border px-3 py-2 text-sm"
+    >
+      Sign-in didn&rsquo;t complete. Please try again.
     </p>
   );
 }
 
 export default function LoginPage(props: PageProps<"/login">) {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 py-16">
-      <div className="mb-8 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Sign in to {productConfig.name}
+    <AuthSplit footnote="We only use your Google name, email and photo to create your account.">
+      <Reveal>
+        <h1 className="text-center text-3xl font-semibold tracking-tight sm:text-4xl">
+          Get started
         </h1>
-        <p className="text-muted-foreground mt-2 text-sm">
-          Use your Google account to continue.
+        <p className="text-muted-foreground mt-3 text-center text-base text-balance">
+          Set up your workspace in a minute and add an assistant to your website.
         </p>
-      </div>
-      <Card>
+      </Reveal>
+
+      <Reveal delay={120} className="mt-9">
         <Suspense>
           <LoginError searchParams={props.searchParams as Promise<{ error?: string }>} />
         </Suspense>
         <GoogleButton />
-      </Card>
-    </main>
+        <p className="text-muted-foreground mt-4 text-center text-xs">
+          No password to remember &middot; Nothing goes live until you publish
+        </p>
+      </Reveal>
+
+      <Reveal delay={220} className="mt-9">
+        <div className="border-border border-t pt-6 text-center text-sm">
+          <span className="text-muted-foreground">New or returning? </span>
+          <span className="font-medium">It&rsquo;s the same button.</span>
+        </div>
+      </Reveal>
+    </AuthSplit>
   );
 }

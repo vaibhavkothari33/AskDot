@@ -1,16 +1,37 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+import { Crowd } from "@/components/marketing/crowd";
+import { StatusPage } from "@/components/marketing/status-page";
 import { buttonVariants } from "@/components/ui/button";
+
+export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-4 text-center">
-      <h1 className="text-2xl font-semibold">Page not found</h1>
-      <p className="text-muted-foreground text-sm">
-        The page you are looking for does not exist.
-      </p>
-      <Link href="/" className={buttonVariants()}>
-        Go home
-      </Link>
-    </main>
+    <StatusPage
+      code="404"
+      title="Page not found."
+      subtitle="Let's get you back."
+      body="The link may be broken, or the page may have moved. Check the address, or head back to somewhere familiar."
+      actions={
+        <>
+          <Link href="/" className={buttonVariants()}>
+            Go to home
+          </Link>
+          <Link
+            href="/dashboard/assistants"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            Open dashboard
+          </Link>
+        </>
+      }
+      footer={
+        <Crowd
+          className="max-w-3xl"
+          bubbles={[{ x: 50, text: "Sorry, I couldn't find that page.", delay: 500 }]}
+        />
+      }
+    />
   );
 }

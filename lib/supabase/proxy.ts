@@ -2,13 +2,21 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getClientEnv } from "@/lib/env/client";
 
-const PUBLIC_PREFIXES = ["/login", "/auth", "/api/v1/public"];
+// Only these areas require a session. Anything else (unknown URLs included) falls through
+// to the normal 404 page instead of bouncing signed-out visitors to /login.
+const PROTECTED_PREFIXES = ["/dashboard", "/onboarding", "/api/v1"];
+const PUBLIC_API_PREFIX = "/api/v1/public";
 
-function isPublic(pathname: string) {
-  return pathname === "/" || PUBLIC_PREFIXES.some((p) => pathname.startsWith(p));
+function within(pathname: string, prefix: string) {
+  return pathname === prefix || pathname.startsWith(prefix + "/");
 }
 
-/** Refreshes the Supabase session cookie and gates non-public routes. */
+function isProtected(pathname: string) {
+  if (within(pathname, PUBLIC_API_PREFIX)) return false;
+  return PROTECTED_PREFIXES.some((p) => within(pathname, p));
+}
+
+/** Refreshes the Supabase session cookie and gates private routes. */
 export async function updateSession(request: NextRequest) {
   const env = getClientEnv();
   let response = NextResponse.next({ request });
@@ -36,7 +44,7 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
-  if (!user && !isPublic(pathname)) {
+  if (!user && isProtected(pathname)) {
     if (pathname.startsWith("/api/")) {
       return NextResponse.json(
         { error: { code: "unauthorized", message: "Sign in required." } },

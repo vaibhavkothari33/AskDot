@@ -1,3 +1,4 @@
+import { Bot, LogOut } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/brand/theme-toggle";
 import { NavLink } from "@/components/dashboard/nav-link";
@@ -9,32 +10,77 @@ interface ShellProps {
   children: React.ReactNode;
 }
 
-export function DashboardShell({ workspaceName, email, children }: ShellProps) {
+function SignOut() {
   return (
-    <div className="flex min-h-full flex-1 flex-col">
-      <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 sm:px-6">
-        <Logo href="/dashboard/assistants" />
-        <nav
-          aria-label="Main"
-          className="border-border bg-surface flex items-center gap-1 rounded-full border p-1 sm:ml-4"
-        >
-          <NavLink href="/dashboard/assistants">Assistants</NavLink>
-        </nav>
-        <div className="ml-auto flex items-center gap-2">
-          <div className="hidden text-right sm:block">
-            <p className="text-sm leading-tight font-medium">{workspaceName}</p>
-            <p className="text-muted-foreground text-xs">{email}</p>
-          </div>
-          <ThemeToggle />
-          <form action="/auth/signout" method="post">
-            <Button type="submit" variant="outline" size="sm">
-              Sign out
-            </Button>
-          </form>
+    <form action="/auth/signout" method="post">
+      <Button type="submit" variant="outline" size="sm">
+        <LogOut className="size-3.5" aria-hidden />
+        Sign out
+      </Button>
+    </form>
+  );
+}
+
+const NAV_ICON = <Bot className="size-4" aria-hidden />;
+
+export function DashboardShell({ workspaceName, email, children }: ShellProps) {
+  const initial = workspaceName.trim().charAt(0).toUpperCase() || "W";
+
+  return (
+    <div className="flex min-h-svh flex-1 flex-col lg:flex-row">
+      {/* Desktop sidebar */}
+      <aside className="border-border hidden w-64 shrink-0 flex-col border-r lg:sticky lg:top-0 lg:flex lg:h-svh">
+        <div className="px-5 pt-5 pb-4">
+          <Logo href="/dashboard/assistants" />
         </div>
+
+        <div className="border-border bg-surface mx-3 flex items-center gap-3 rounded-xl border p-3">
+          <span className="bg-foreground text-background flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-semibold">
+            {initial}
+          </span>
+          <div className="min-w-0 leading-tight">
+            <p className="text-muted-foreground text-xs">Workspace</p>
+            <p className="truncate text-sm font-medium">{workspaceName}</p>
+          </div>
+        </div>
+
+        <nav aria-label="Main" className="mt-4 space-y-1 px-3">
+          <NavLink href="/dashboard/assistants" variant="sidebar" icon={NAV_ICON}>
+            Assistants
+          </NavLink>
+        </nav>
+
+        <div className="border-border mt-auto space-y-3 border-t p-4">
+          <p className="text-muted-foreground truncate text-xs" title={email}>
+            {email}
+          </p>
+          <div className="flex items-center justify-between">
+            <SignOut />
+            <ThemeToggle />
+          </div>
+        </div>
+      </aside>
+
+      {/* Mobile / tablet top bar */}
+      <header className="border-border bg-background/80 sticky top-0 z-30 border-b backdrop-blur-xl lg:hidden">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <Logo href="/dashboard/assistants" />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <SignOut />
+          </div>
+        </div>
+        <nav aria-label="Main" className="flex gap-1 px-4 pb-3 sm:px-6">
+          <NavLink href="/dashboard/assistants" icon={NAV_ICON}>
+            <span className="ml-1.5">Assistants</span>
+          </NavLink>
+        </nav>
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-4 pb-10 sm:px-6 sm:pt-6">
-        {children}
+
+      <main className="min-w-0 flex-1">
+        <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
+          {children}
+        </div>
       </main>
     </div>
   );

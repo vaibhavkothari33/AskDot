@@ -4,19 +4,30 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-export function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
+interface NavLinkProps {
+  href: string;
+  children: React.ReactNode;
+  icon?: React.ReactNode;
+  /** `pill` for the mobile bar, `sidebar` for the desktop rail. */
+  variant?: "pill" | "sidebar";
+}
+
+export function NavLink({ href, children, icon, variant = "pill" }: NavLinkProps) {
   const active = usePathname().startsWith(href);
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "inline-flex h-8 items-center rounded-full px-4 text-sm font-medium transition-colors",
+        "inline-flex items-center text-sm font-medium transition-colors",
+        variant === "pill" && "h-8 rounded-full px-4",
+        variant === "sidebar" && "h-9 w-full gap-2.5 rounded-lg px-3",
         active
-          ? "bg-surface-muted text-foreground"
-          : "text-muted-foreground hover:text-foreground",
+          ? "bg-surface text-foreground border-border border"
+          : "text-muted-foreground hover:text-foreground border border-transparent",
       )}
     >
+      {icon}
       {children}
     </Link>
   );

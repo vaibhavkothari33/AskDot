@@ -58,6 +58,7 @@
 }
 
 html {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
   scroll-behavior: smooth;
   scroll-padding-top: 88px;
 }
@@ -72,6 +73,75 @@ body {
 :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+/* Soft dotted texture behind product mocks. */
+.bg-dots {
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+/* Scroll reveal: only hidden when JS is running (html.js), so no-JS still shows content. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  filter: blur(6px);
+  transition:
+    opacity 0.9s var(--ease),
+    transform 0.9s var(--ease),
+    filter 0.9s var(--ease);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: transform, opacity;
+}
+.js [data-reveal][data-shown] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* Hero mock settles into place as it scrolls into view (progressive enhancement). */
+@keyframes hero-settle {
+  from {
+    transform: perspective(1400px) rotateX(9deg) scale(0.94);
+    opacity: 0.55;
+  }
+  to {
+    transform: perspective(1400px) rotateX(0) scale(1);
+    opacity: 1;
+  }
+}
+@supports (animation-timeline: view()) {
+  .hero-settle {
+    animation: hero-settle linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 90%;
+    transform-origin: 50% 0%;
+  }
+}
+
+/* Slow, gentle float for the auth showcase cards. */
+@keyframes float-y {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -8px;
+  }
+}
+.float-card {
+  animation: float-y 7s ease-in-out infinite;
+}
+
+/* Progress bar that fills once. */
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+.grow-x {
+  transform-origin: left;
+  animation: grow-x 0.9s var(--ease) both;
 }
 
 /* One deliberate moment: the widget preview's reply types in once on load. */
@@ -90,6 +160,15 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .hero-settle,
+  .float-card {
+    animation: none;
   }
   *,
   *::before,

@@ -1,11 +1,19 @@
 import { z } from "zod";
 
+/** Supabase project URL: origin only (no /rest/v1 or other path). */
+export const supabaseUrlSchema = z
+  .string()
+  .url()
+  .refine((v) => new URL(v).pathname === "/", {
+    message: "Use the project URL only, e.g. https://xxxx.supabase.co (no /rest/v1)",
+  });
+
 /** Client-safe env. Only NEXT_PUBLIC_* values; never secrets. */
 const clientSchema = z.object({
   NEXT_PUBLIC_APP_URL: z.string().url().optional(),
   NEXT_PUBLIC_WIDGET_URL: z.string().url().optional(),
   NEXT_PUBLIC_PRODUCT_NAME: z.string().min(1).optional(),
-  NEXT_PUBLIC_SUPABASE_URL: z.string().url(),
+  NEXT_PUBLIC_SUPABASE_URL: supabaseUrlSchema,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
 });
 

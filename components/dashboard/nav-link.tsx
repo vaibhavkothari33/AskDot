@@ -11,7 +11,7 @@ export function NavLink({ href, children }: { href: string; children: React.Reac
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "rounded-control inline-flex h-9 items-center px-3 text-sm font-medium transition-colors",
+        "inline-flex h-8 items-center rounded-full px-4 text-sm font-medium transition-colors",
         active
           ? "bg-surface-muted text-foreground"
           : "text-muted-foreground hover:text-foreground",

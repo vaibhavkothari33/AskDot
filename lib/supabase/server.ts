@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { getServerEnv } from "@/lib/env/server";
 
 /**
@@ -8,6 +9,9 @@ import { getServerEnv } from "@/lib/env/server";
  * Reads cookies, so call it inside a <Suspense> boundary (Cache Components).
  */
 export async function createClient() {
+  // Supabase auth reads the clock (token expiry). Stop prerendering first so
+  // Cache Components never sees Date.now() during the static shell pass.
+  await connection();
   const env = getServerEnv();
   const cookieStore = await cookies();
   return createServerClient(

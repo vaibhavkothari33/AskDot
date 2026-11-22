@@ -17,6 +17,15 @@ Source of truth for product rules: `CLAUDE.md`. This file records decisions as b
 - `server/`: server-only business logic, repositories, AI, ingestion. Every module importing secrets must `import "server-only"`.
 - `jobs/`: background jobs (Inngest, Phase 2). `widget/`: standalone embed bundle (Phase 4).
 
+## Auth and tenancy (Phase 1)
+
+- Google OAuth only via Supabase. `/login` -> Google -> `/auth/callback` (code exchange) -> `/dashboard`.
+- `proxy.ts` refreshes the session and gates routes using `getUser()` (JWT validated). Public: `/`, `/login`, `/auth/*`, `/api/v1/public/*`.
+- Workspace is derived from the signed-in user's membership (`lib/auth/session.ts`), never from browser input.
+- Data access: `server/repositories` (always take `workspaceId`) <- `server/services` <- route handlers (`/api/v1`) and server actions (`features/*/actions.ts`).
+- Schema and RLS: `supabase/migrations/0001_workspaces_assistants.sql` (run manually in the SQL editor). Isolation check: `supabase/tests/rls.sql`.
+- Workspace creation only through the `create_workspace()` RPC (no direct INSERT policy).
+
 ## Theming
 
 Tokens in `app/globals.css`. Light default; dark via `prefers-color-scheme`, overridable with `data-theme="light|dark"` on `<html>`.

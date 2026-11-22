@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { supabaseUrlSchema } from "@/lib/env/client";
 
 /**
  * Validated server-side environment. Secrets live here only.
@@ -7,7 +8,7 @@ import { z } from "zod";
  */
 const serverSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  NEXT_PUBLIC_SUPABASE_URL: z.string().url(),
+  NEXT_PUBLIC_SUPABASE_URL: supabaseUrlSchema,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
 });

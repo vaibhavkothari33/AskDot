@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { cn } from "@/lib/utils";
 import { AppError, toApiError } from "@/lib/errors";
 import { parseClientEnv } from "@/lib/env/client";
@@ -24,15 +24,34 @@ describe("errors", () => {
 });
 
 describe("env", () => {
-  it("accepts empty client env", () => {
-    expect(parseClientEnv({})).toEqual({});
+  const base = {
+    NEXT_PUBLIC_SUPABASE_URL: "https://x.supabase.co",
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: "anon",
+  };
+  it("accepts minimal client env", () => {
+    expect(parseClientEnv(base).NEXT_PUBLIC_SUPABASE_URL).toBe(
+      base.NEXT_PUBLIC_SUPABASE_URL,
+    );
+  });
+  it("rejects missing Supabase vars", () => {
+    expect(() => parseClientEnv({})).toThrow(/NEXT_PUBLIC_SUPABASE_URL/);
+  });
+  it("rejects Supabase URL with a path", () => {
+    expect(() =>
+      parseClientEnv({
+        ...base,
+        NEXT_PUBLIC_SUPABASE_URL: "https://x.supabase.co/rest/v1/",
+      }),
+    ).toThrow(/NEXT_PUBLIC_SUPABASE_URL/);
   });
   it("rejects invalid client URL", () => {
-    expect(() => parseClientEnv({ NEXT_PUBLIC_APP_URL: "not-a-url" })).toThrow(
+    expect(() => parseClientEnv({ ...base, NEXT_PUBLIC_APP_URL: "not-a-url" })).toThrow(
       /NEXT_PUBLIC_APP_URL/,
     );
   });
-  it("returns server env defaults", () => {
-    expect(getServerEnv().NODE_ENV).toBeDefined();
+  it("fails fast on missing server secrets", () => {
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
+    expect(() => getServerEnv()).toThrow(/SUPABASE_SERVICE_ROLE_KEY/);
+    vi.unstubAllEnvs();
   });
 });

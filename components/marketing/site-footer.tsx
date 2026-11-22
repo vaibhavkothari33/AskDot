@@ -10,7 +10,9 @@ export function SiteFooter() {
           <Logo />
           <p className="mt-4 max-w-xs text-xl leading-snug font-medium tracking-tight">
             Your website answers questions.
-            <span className="text-muted-foreground block">Even when you&rsquo;re asleep.</span>
+            <span className="text-muted-foreground block">
+              Even when you&rsquo;re asleep.
+            </span>
           </p>
         </div>
         <nav aria-label="Product" className="text-sm">

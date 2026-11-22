@@ -44,8 +44,8 @@ export function WidgetPreview() {
               </p>
               <div className="max-w-[92%]">
                 <p className="reveal-line border-border w-fit rounded-2xl rounded-bl-md border px-3 py-2">
-                  Yes. Gluten-free cakes need three days&rsquo; notice. You can order online or
-                  call the shop.
+                  Yes. Gluten-free cakes need three days&rsquo; notice. You can order
+                  online or call the shop.
                 </p>
                 <p className="text-muted-foreground mt-2 text-xs">
                   Source:{" "}
@@ -69,14 +69,36 @@ export function WidgetPreview() {
       >
         <figcaption className="mb-4">
           <p className="text-base font-semibold">Knowledge</p>
-          <p className="text-muted-foreground text-sm">What your assistant can answer from.</p>
+          <p className="text-muted-foreground text-sm">
+            What your assistant can answer from.
+          </p>
         </figcaption>
         <ul className="divide-border divide-y text-sm">
           {[
-            { name: "larkspur-bakery.example", meta: "24 pages", status: "Completed", tone: "success" },
-            { name: "wedding-menu.pdf", meta: "Reading document", status: "Processing", tone: "primary" },
-            { name: "Delivery and opening hours", meta: "Written FAQ", status: "Completed", tone: "success" },
-            { name: "old-prices.pdf", meta: "Could not read file", status: "Failed", tone: "danger" },
+            {
+              name: "larkspur-bakery.example",
+              meta: "24 pages",
+              status: "Completed",
+              tone: "success",
+            },
+            {
+              name: "wedding-menu.pdf",
+              meta: "Reading document",
+              status: "Processing",
+              tone: "primary",
+            },
+            {
+              name: "Delivery and opening hours",
+              meta: "Written FAQ",
+              status: "Completed",
+              tone: "success",
+            },
+            {
+              name: "old-prices.pdf",
+              meta: "Could not read file",
+              status: "Failed",
+              tone: "danger",
+            },
           ].map((s) => (
             <li key={s.name} className="flex items-center justify-between gap-3 py-3">
               <div className="min-w-0">

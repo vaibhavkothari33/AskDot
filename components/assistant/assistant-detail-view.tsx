@@ -1,4 +1,5 @@
 import { AssistantForm } from "@/components/assistant/assistant-form";
+import { AssistantTabs } from "@/components/assistant/assistant-tabs";
 import { DeleteControl, StatusControl } from "@/components/assistant/assistant-controls";
 import { CopyButton } from "@/components/assistant/copy-button";
 import { SetupChecklist } from "@/components/assistant/setup-checklist";
@@ -11,11 +12,12 @@ import type { Assistant } from "@/types/assistant";
 
 interface Props {
   assistant: Assistant;
+  knowledge: { total: number; completed: number; active: number };
   updateAction: (prev: FormState, fd: FormData) => Promise<FormState>;
 }
 
 /** Presentational: the page fetches data and passes it in. */
-export function AssistantDetailView({ assistant, updateAction }: Props) {
+export function AssistantDetailView({ assistant, updateAction, knowledge }: Props) {
   return (
     <>
       <PageHeader
@@ -30,7 +32,13 @@ export function AssistantDetailView({ assistant, updateAction }: Props) {
         actions={<StatusControl assistantId={assistant.id} status={assistant.status} />}
       />
 
-      <SetupChecklist status={assistant.status} />
+      <AssistantTabs assistantId={assistant.id} />
+
+      <SetupChecklist
+        assistantId={assistant.id}
+        status={assistant.status}
+        knowledge={knowledge}
+      />
 
       <div className="divide-border divide-y">
         <SettingsSection

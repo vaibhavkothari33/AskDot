@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Check } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -6,14 +7,36 @@ import type { AssistantStatus } from "@/types/assistant";
 interface Step {
   title: string;
   note: string;
-  state: "done" | "soon";
+  state: "done" | "todo" | "soon";
+  href?: string;
 }
 
-/** Shows the road to a live assistant. Steps that aren't built yet are labelled honestly. */
-export function SetupChecklist({ status }: { status: AssistantStatus }) {
+interface Props {
+  assistantId: string;
+  status: AssistantStatus;
+  knowledge: { total: number; completed: number; active: number };
+}
+
+/** The road to a live assistant. Steps that aren't built yet say so. */
+export function SetupChecklist({ assistantId, status, knowledge }: Props) {
+  const knowledgeHref = `/dashboard/assistants/${assistantId}/knowledge`;
+  const knowledgeNote =
+    knowledge.completed > 0
+      ? `${knowledge.completed} ${knowledge.completed === 1 ? "source" : "sources"} ready`
+      : knowledge.active > 0
+        ? "Processing…"
+        : knowledge.total > 0
+          ? "Needs attention"
+          : "Add your first source";
+
   const steps: Step[] = [
     { title: "Create assistant", note: "Done", state: "done" },
-    { title: "Add knowledge", note: "Coming soon", state: "soon" },
+    {
+      title: "Add knowledge",
+      note: knowledgeNote,
+      state: knowledge.completed > 0 ? "done" : "todo",
+      href: knowledgeHref,
+    },
     { title: "Test in preview", note: "Coming soon", state: "soon" },
     {
       title: "Install on your site",
@@ -59,7 +82,16 @@ export function SetupChecklist({ status }: { status: AssistantStatus }) {
               <Check className="size-3" />
             </span>
             <div>
-              <p className="text-sm font-medium">{s.title}</p>
+              {s.href ? (
+                <Link
+                  href={s.href}
+                  className="text-sm font-medium underline-offset-4 hover:underline"
+                >
+                  {s.title}
+                </Link>
+              ) : (
+                <p className="text-sm font-medium">{s.title}</p>
+              )}
               <p className="text-muted-foreground text-xs">{s.note}</p>
             </div>
           </li>

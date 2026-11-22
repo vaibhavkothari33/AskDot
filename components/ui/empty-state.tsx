@@ -1,0 +1,25 @@
+import * as React from "react";
+import { cn } from "@/lib/utils";
+
+interface EmptyStateProps {
+  title: string;
+  description: string;
+  /** One clear action (e.g. a Button or link). */
+  action?: React.ReactNode;
+  className?: string;
+}
+
+export function EmptyState({ title, description, action, className }: EmptyStateProps) {
+  return (
+    <div
+      className={cn(
+        "rounded-card border-border flex flex-col items-center border border-dashed px-6 py-12 text-center",
+        className,
+      )}
+    >
+      <h3 className="text-base font-semibold">{title}</h3>
+      <p className="text-muted-foreground mt-1 max-w-sm text-sm">{description}</p>
+      {action && <div className="mt-5">{action}</div>}
+    </div>
+  );
+}

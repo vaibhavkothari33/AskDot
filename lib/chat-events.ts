@@ -1,11 +1,14 @@
 import type { SourceType } from "@/types/knowledge";
 
+/** `profile` is the owner's "About your business" text; the others are Knowledge sources. */
+export type ChatSourceKind = SourceType | "profile";
+
 /** A source shown under an answer. `n` matches the [n] citation markers in the text. */
 export interface ChatSource {
   n: number;
   title: string;
   url: string | null;
-  kind: SourceType;
+  kind: ChatSourceKind;
 }
 
 /** Events streamed from the chat endpoint (server) to the chat UI (client). */

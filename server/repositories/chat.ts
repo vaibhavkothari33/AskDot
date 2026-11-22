@@ -89,7 +89,12 @@ export interface AssistantMessageRow {
   content: string;
   status: "completed" | "failed";
   sources: ChatSource[];
-  retrieval: { chunk_id: string; source_id: string; similarity: number }[];
+  retrieval: {
+    chunk_id: string;
+    source_id: string;
+    similarity: number;
+    used?: boolean;
+  }[];
   usedFallback: boolean;
   model: string | null;
   promptTokens: number | null;

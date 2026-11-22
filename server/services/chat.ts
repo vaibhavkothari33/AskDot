@@ -153,6 +153,27 @@ export function buildSources(
   return { promptSources, meta };
 }
 
+/** The owner's "About your business" text, offered to the model as one more source. */
+export const PROFILE_TITLE = "About the business";
+const PROFILE_MIN_CHARS = 20;
+
+export function profileText(a: Pick<Assistant, "business_description">): string | null {
+  const text = a.business_description.trim();
+  return text.length >= PROFILE_MIN_CHARS ? text : null;
+}
+
+/** Adds the profile as the last numbered source, so retrieved sources keep their numbers. */
+export function withProfileSource(
+  built: { promptSources: PromptSource[]; meta: Map<number, ChatSource> },
+  profile: string | null,
+) {
+  if (!profile) return built;
+  const n = built.promptSources.length + 1;
+  built.promptSources.push({ n, title: PROFILE_TITLE, url: null, excerpts: [profile] });
+  built.meta.set(n, { n, title: PROFILE_TITLE, url: null, kind: "profile" });
+  return built;
+}
+
 /** Sources to show: those the answer cites; if it cites none, the best-matching one. */
 export function citedSources(text: string, meta: Map<number, ChatSource>): ChatSource[] {
   const cited = new Set<number>();
@@ -292,14 +313,18 @@ export async function* runChat(
   }
 
   const relevant = retrieved.filter((c) => c.similarity >= LIMITS.chat.minSimilarity);
-  const trace = relevant.map((c) => ({
+  // Trace for tuning: the closest matches, including ones the cutoff dropped, so a fallback
+  // can be explained ("best chunk scored 0.17, cutoff 0.20") instead of guessed at.
+  const trace = retrieved.slice(0, 5).map((c) => ({
     chunk_id: c.chunkId,
     source_id: c.sourceId,
     similarity: Math.round(c.similarity * 1000) / 1000,
+    used: c.similarity >= LIMITS.chat.minSimilarity,
   }));
 
-  // --- nothing relevant: answer with the fallback WITHOUT calling the model ---
-  if (relevant.length === 0) {
+  // --- nothing relevant AND no owner description: fallback WITHOUT calling the model ---
+  const profile = profileText(assistant);
+  if (relevant.length === 0 && !profile) {
     yield { type: "delta", text: fallback };
     const messageId = await save({
       content: fallback,
@@ -318,7 +343,7 @@ export async function* runChat(
   }
 
   // --- grounded generation ---
-  const { promptSources, meta } = buildSources(relevant);
+  const { promptSources, meta } = withProfileSource(buildSources(relevant), profile);
   const messages = buildMessages({
     assistant,
     sources: promptSources,

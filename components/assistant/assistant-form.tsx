@@ -105,7 +105,7 @@ export function AssistantForm({
       <Field
         id="business_description"
         label="About your business"
-        hint="Optional. A sentence or two on what you do. Keep it short and factual."
+        hint="Optional. The assistant can answer questions from this text (up to 4,000 characters). For longer or detailed content, add it under Knowledge."
         error={err("business_description")}
       >
         <Textarea

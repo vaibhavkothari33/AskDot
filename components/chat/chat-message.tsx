@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AlertCircle, FileText, Globe, MessageSquareText } from "lucide-react";
+import { AlertCircle, Building2, FileText, Globe, MessageSquareText } from "lucide-react";
 import type { ChatSource } from "@/lib/chat-events";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +21,7 @@ const KIND_ICON = {
   website: <Globe className="size-3.5" aria-hidden />,
   file: <FileText className="size-3.5" aria-hidden />,
   faq: <MessageSquareText className="size-3.5" aria-hidden />,
+  profile: <Building2 className="size-3.5" aria-hidden />,
 } as const;
 
 /** Only ever link to http(s) pages; anything else is shown as plain text. */

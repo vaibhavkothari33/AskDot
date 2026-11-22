@@ -1,5 +1,5 @@
 import "server-only";
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { z } from "zod";
 import { AppError, toApiError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
@@ -16,6 +16,9 @@ export function apiRoute<P = Record<string, never>>(
   }) => Promise<Response>,
 ) {
   return async (req: Request, { params }: { params: Promise<P> }) => {
+    // These routes are always per-request (auth, cookies). Say so up front, outside the
+    // try block, so build-time prerendering stops here instead of tripping the error handler.
+    await connection();
     const requestId = crypto.randomUUID();
     try {
       const ctx = await getWorkspaceContext();

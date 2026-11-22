@@ -27,4 +27,23 @@ export const LIMITS = {
     batchSize: 32,
     maxInputTokens: 8191,
   },
+  chat: {
+    model: "gpt-4.1-mini",
+    maxQuestionChars: 2000,
+    /** Previous messages sent to the model for follow-up questions. */
+    historyMessages: 6,
+    /** Chunks fetched per question. */
+    topK: 8,
+    /** Below this cosine similarity a chunk is treated as unrelated. */
+    minSimilarity: 0.3,
+    /** Tokens of source text placed in the prompt. */
+    maxContextTokens: 3500,
+    maxOutputTokens: 600,
+    temperature: 0.2,
+    timeoutMs: 45_000,
+    /** Preview chat requests per user per window. */
+    rateLimit: { limit: 20, windowMs: 60_000 },
+    /** USD per 1M tokens, used for ESTIMATED cost only. Update when pricing changes. */
+    pricing: { inputPerMTok: 0.4, outputPerMTok: 1.6 },
+  },
 } as const;

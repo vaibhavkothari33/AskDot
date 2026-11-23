@@ -14,6 +14,7 @@ interface Props {
   assistant: Assistant;
   knowledge: { total: number; completed: number; active: number };
   conversations: number;
+  domains: number;
   updateAction: (prev: FormState, fd: FormData) => Promise<FormState>;
 }
 
@@ -23,6 +24,7 @@ export function AssistantDetailView({
   updateAction,
   knowledge,
   conversations,
+  domains,
 }: Props) {
   return (
     <>
@@ -45,6 +47,7 @@ export function AssistantDetailView({
         status={assistant.status}
         knowledge={knowledge}
         conversations={conversations}
+        domains={domains}
       />
 
       <div className="divide-border divide-y">

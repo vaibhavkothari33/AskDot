@@ -8,6 +8,7 @@ import { uuidSchema } from "@/lib/validation/assistants";
 import { getAssistantOrThrow } from "@/server/services/assistants";
 import { conversationCount } from "@/server/services/conversations";
 import { knowledgeSummary } from "@/server/services/knowledge";
+import { allowedDomainCount } from "@/server/services/widget-settings";
 
 export const metadata: Metadata = { title: "Assistant" };
 
@@ -31,6 +32,7 @@ export default async function AssistantPage(
       assistant={assistant}
       knowledge={await knowledgeSummary(ctx, assistant.id)}
       conversations={await conversationCount(ctx, assistant.id)}
+      domains={await allowedDomainCount(ctx, assistant.id)}
       updateAction={updateAssistantAction.bind(null, assistant.id)}
     />
   );

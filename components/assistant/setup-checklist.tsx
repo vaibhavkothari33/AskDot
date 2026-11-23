@@ -17,10 +17,18 @@ interface Props {
   knowledge: { total: number; completed: number; active: number };
   /** Conversations (preview chats) started with this assistant. */
   conversations: number;
+  /** Number of websites allowed to show the widget. */
+  domains: number;
 }
 
-/** The road to a live assistant. Steps that aren't built yet say so. */
-export function SetupChecklist({ assistantId, status, knowledge, conversations }: Props) {
+/** The road to a live assistant. */
+export function SetupChecklist({
+  assistantId,
+  status,
+  knowledge,
+  conversations,
+  domains,
+}: Props) {
   const knowledgeHref = `/dashboard/assistants/${assistantId}/knowledge`;
   const knowledgeNote =
     knowledge.completed > 0
@@ -52,8 +60,14 @@ export function SetupChecklist({ assistantId, status, knowledge, conversations }
     },
     {
       title: "Install on your site",
-      note: status === "published" ? "Published, widget coming soon" : "Coming soon",
-      state: "soon",
+      note:
+        status === "published" && domains > 0
+          ? "Ready to install"
+          : status !== "published"
+            ? "Publish the assistant first"
+            : "Add your website",
+      state: status === "published" && domains > 0 ? "done" : "todo",
+      href: `/dashboard/assistants/${assistantId}/install`,
     },
   ];
   const done = steps.filter((s) => s.state === "done").length;

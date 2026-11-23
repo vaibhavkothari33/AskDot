@@ -20,6 +20,16 @@ export function AssistantTabs({ assistantId }: { assistantId: string }) {
       label: "Preview",
       active: pathname.startsWith(`${base}/preview`),
     },
+    {
+      href: `${base}/appearance`,
+      label: "Appearance",
+      active: pathname.startsWith(`${base}/appearance`),
+    },
+    {
+      href: `${base}/install`,
+      label: "Install",
+      active: pathname.startsWith(`${base}/install`),
+    },
   ];
   return (
     <nav

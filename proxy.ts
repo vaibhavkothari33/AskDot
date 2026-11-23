@@ -7,6 +7,9 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    // Skipped on purpose: static assets, the public widget API and the widget script.
+    // Visitors have no session, and the owner-login check would only add latency to every
+    // widget request. The public API does its own checks (origin, ownership, limits).
+    "/((?!_next/static|_next/image|favicon.ico|widget\\.js|api/v1/public|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

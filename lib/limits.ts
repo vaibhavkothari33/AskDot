@@ -59,4 +59,20 @@ export const LIMITS = {
     /** USD per 1M tokens, used for ESTIMATED cost only. Update when pricing changes. */
     pricing: { inputPerMTok: 0.4, outputPerMTok: 1.6 },
   },
+  /**
+   * Public widget limits. Anonymous visitors spend the owner's AI credit, so these are
+   * deliberately tight. Windows are fixed (UTC) and counted in Postgres.
+   */
+  widget: {
+    maxDomainsPerAssistant: 10,
+    /** Per visitor (random id kept in their browser). */
+    visitorPerMinute: { limit: 10, windowSeconds: 60 },
+    visitorPerDay: { limit: 40, windowSeconds: 86_400 },
+    /** Per assistant, all visitors together. Plan-based caps arrive with metering (docs/pricing.md). */
+    assistantPerDay: { limit: 100, windowSeconds: 86_400 },
+    /** Per network address (stored only as a keyed hash). */
+    ipPerHour: { limit: 60, windowSeconds: 3_600 },
+    /** Visitor chats are deleted after this many days. */
+    retentionDays: 30,
+  },
 } as const;

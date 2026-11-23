@@ -11,7 +11,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "build:widget": "node scripts/build-widget.mjs",
+    "predev": "node scripts/build-widget.mjs",
+    "prebuild": "node scripts/build-widget.mjs",
+    "widget:demo": "node scripts/build-widget.mjs && node scripts/widget-demo.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -38,6 +42,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.3.0",
+    "esbuild": "^0.28.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "jsdom": "^31.0.1",

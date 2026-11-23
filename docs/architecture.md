@@ -99,3 +99,42 @@ Tokens in `app/globals.css`. Light default; dark via `prefers-color-scheme`, ove
 - The similarity threshold is a starting value. Tune it using the stored retrieval traces.
 
 **Local run book.** Run `supabase/migrations/0004_chat.sql`, then `supabase/tests/rls_chat.sql` (expect five `PASS` notices). No new environment variables.
+
+## Phase 4: embeddable widget
+
+**What visitors get.** One tag: `<script src="https://APP/widget.js" data-bot-id="bot_..." async></script>`. The script is a small bundle (about 6 KB gzipped) built from `widget/src` (plain TypeScript, no React, no dependencies) by `scripts/build-widget.mjs`. It runs automatically before `npm run dev` and `npm run build` and writes `public/widget.js` (git-ignored). It draws inside a **closed Shadow DOM**, so the host page's CSS cannot affect it and it cannot affect the page. It is served by the app itself; set `NEXT_PUBLIC_WIDGET_URL` later to move it to a CDN.
+
+**Public API** (`/api/v1/public`, no login; skipped by the auth proxy):
+
+- `GET /bots/:publicId/config`: public settings only. Cached for 30 seconds, so changes show within about a minute.
+- `POST /bots/:publicId/conversations`: starts a visitor chat.
+- `POST /conversations/:id/messages`: streams an answer through the same grounded pipeline as the dashboard preview.
+
+**Checks on every public request** (`server/services/public-widget.ts`, in this order): the conversation exists and belongs to this visitor (constant-time comparison; unknown and foreign conversations get the same 404), the browser `Origin` is on the assistant's allowed list, the assistant is published, then the limits below.
+
+**Allowed websites** (`lib/domains.ts`). An owner must add at least one domain before the widget works. `example.com` also covers its subdomains, but never look-alikes (`evilexample.com`, `example.com.evil.com`, `example.com@evil.com`). `localhost` is allowed only when running in development. `Origin` is not authentication (non-browser clients can send anything), so the limits are the real protection. CORS headers are only ever sent for an approved origin, as that exact origin, never `*`.
+
+**Limits** (`lib/limits.ts`, counted in Postgres by the atomic `check_rate_limit` function, so they hold across servers):
+
+- per visitor: 10 per minute and 40 per day
+- per network address: 60 per hour (stored only as a keyed hash)
+- per assistant: 100 messages per day in total; when spent, visitors get the owner's fallback message and the dashboard shows usage
+- messages up to 2,000 characters; request bodies up to 16 KB
+
+**Privacy.** The visitor id is a random UUID kept in the visitor's own browser. No cookies are sent (`credentials: "omit"`). Visitor chats are deleted after 30 days by a daily Inngest job, and old rate-limit rows hourly (`jobs/purge-widget-data.ts`).
+
+**Rendering safety.** Replies are rendered only through text nodes: no HTML is ever parsed. A web address in a reply is clickable only if its domain matches one of that answer's sources. The accent colour must be `#rrggbb` (anything else is ignored), and source links must be http(s).
+
+**Dashboard.** Install tab (allowed websites, snippet, readiness, today's usage) and Appearance tab (title, colour, position, welcome message, placeholder, up to three starter questions, with a live preview that runs the real widget code). The setup checklist's last step is now real.
+
+**Trying it.** `npm run widget:demo` starts a sample website on port 4001 and a mock of the widget API on port 4002 (so the browser treats them as different websites). `DEMO_REAL_URL=http://localhost:3000 DEMO_BOT_ID=bot_... node scripts/widget-demo.mjs` points the sample website at the real app instead.
+
+**Known limitations.**
+
+- Fixed-window limits are slightly bursty at window edges.
+- The client address comes from `x-forwarded-for`. That is correct behind Vercel or a similar proxy and wrong where no trusted proxy sets it.
+- The daily cap (100) is one fixed value; plan-based caps come with metering in Phase 5 (see `docs/pricing.md`).
+- Conversations are not restored after a page reload (the visitor id persists, the transcript does not).
+- Visitor chats do not yet appear in a dashboard list (the data is stored; that is Phase 5).
+
+**Local run book.** Run `supabase/migrations/0006_widget.sql`, then `supabase/tests/rls_widget.sql` (expect four `PASS` notices). Publish an assistant, then open its **Install** tab. In development a page on localhost works without adding a domain.

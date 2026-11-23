@@ -1,36 +1,150 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI support assistant for any website
 
-## Getting Started
+> Add an AI assistant to your website in minutes. No AI expertise required.
 
-First, run the development server:
+Businesses sign up, teach an assistant about their business, and paste **one line of code** on their website. Visitors then get instant, accurate answers from a chat window, with a source shown for every answer. When the assistant doesn't know, it says so and shows the owner's own fallback message instead of guessing.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+The product name is provisional. It is set in one place (`NEXT_PUBLIC_PRODUCT_NAME`) and defaults to "Assistly".
+
+## What it does
+
+**For a business owner**
+
+1. **Sign in with Google.** No passwords. An account is created on first sign-in.
+2. **Create a workspace and an assistant.** Give it a name, a short description of the business, a tone, a language and a fallback message.
+3. **Teach it.** Add what the assistant should know:
+   - a web page address (it reads the text on the page),
+   - PDF or text files,
+   - written questions and answers.
+     Every source shows its status (pending, processing, completed, failed), with clear errors and a retry button.
+4. **Try it.** A preview chat answers from your knowledge and shows the sources it used.
+5. **Make it yours.** Choose the title, colour, position, welcome message, placeholder and starter questions, with a live preview.
+6. **Install it.** Add your website address, copy one snippet, paste it into your site.
+
+**For a website visitor**
+
+A small chat button appears in the corner of the page. They ask a question and the answer streams in, with source links. It works with a keyboard, on phones, and never interferes with the host page's styles.
+
+### What makes it trustworthy
+
+- **Answers only from the business's own content.** No outside knowledge, no invented prices, opening hours or contact details.
+- **Honest fallback.** If the content doesn't contain the answer, the visitor sees the owner's fallback message, not a guess.
+- **Strict tenant isolation.** One business can never see or retrieve another's data. This is enforced in the database (Row Level Security), in the code, and by tests.
+- **Prompt-injection resistant.** Text from web pages, files and visitors is treated as data, never as instructions.
+- **Cost controls.** Per-visitor, per-network and per-assistant limits (100 messages a day per assistant by default) protect the owner's AI credit.
+- **Privacy-minded.** Visitors are identified only by a random id in their own browser. Visitor chats are deleted after 30 days.
+
+## How it works
+
+```
+                                  background jobs (Inngest)
+ website URL / PDF / TXT / FAQ ─►  extract text → clean → split into chunks
+                                          │
+                                          ▼  OpenAI embeddings
+                               PostgreSQL + pgvector (Supabase)
+                                          ▲
+ visitor's question ─► search ONLY this assistant's chunks ─► answer with sources
+        ▲                                                         │
+        └──────────── widget.js (Shadow DOM, no React) ◄──────────┘
+                         streams the reply
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. A knowledge source is queued. A background job reads it, splits it into small topic-sized chunks and turns each chunk into a vector with OpenAI's `text-embedding-3-small`.
+2. When a question arrives, it is embedded the same way and the closest chunks **of that one assistant** are retrieved.
+3. Those chunks go to the chat model (`gpt-4.1-mini`) as delimited sources, with strict rules to answer only from them. If it can't, the owner's fallback message is used.
+4. The answer streams to the browser with numbered citations and source links.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Area                  | Choice                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------- |
+| App and API           | Next.js 16 (App Router, Route Handlers), React 19, TypeScript (strict)                |
+| Styling               | Tailwind CSS 4 with design tokens in `app/globals.css`, light and dark themes         |
+| Database, auth, files | Supabase: PostgreSQL + pgvector, Google sign-in, private file storage                 |
+| Background jobs       | Inngest                                                                               |
+| AI                    | OpenAI (`text-embedding-3-small`, `gpt-4.1-mini`) behind provider adapters            |
+| Widget                | Plain TypeScript bundled with esbuild into one small `widget.js` (about 6 KB gzipped) |
+| Validation            | Zod                                                                                   |
+| Tests                 | Vitest and Testing Library                                                            |
 
-## Learn More
+Everything is TypeScript in one repository. There is no separate backend or Python service.
 
-To learn more about Next.js, take a look at the following resources:
+## Quick start
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+You need Node.js 22, a free Supabase project, a Google OAuth client, and an OpenAI API key.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm install
+cp .env.example .env.local      # then fill in the values
+npm run dev                     # http://localhost:3000
+npx inngest-cli@latest dev      # in a second terminal: runs background jobs
+```
 
-## Deploy on Vercel
+The full step-by-step guide, including creating the Supabase project, the database setup, Google sign-in and troubleshooting, is in **[docs/local-setup.md](docs/local-setup.md)**.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+app/                 pages and API routes (App Router)
+  (auth)/ (dashboard)/ onboarding/   sign-in, workspace setup, the dashboard
+  api/v1/            dashboard API, plus /public for the widget
+  api/inngest/       endpoint the job runner calls
+components/          UI building blocks (ui/, assistant/, knowledge/, chat/, widget/, marketing/)
+features/            server actions
+jobs/                background jobs: ingest sources, purge old data
+lib/                 shared helpers: env, errors, limits, validation, domains, Supabase clients
+server/              server-only code
+  ai/                chat model, embeddings, prompts, retrieval (provider adapters)
+  ingestion/         crawler, parsers, chunking
+  repositories/      all database access (always scoped by workspace and assistant)
+  services/          business logic
+  security/          URL guard (SSRF), file validation, CORS
+widget/src/          the embeddable chat widget (no React)
+supabase/            SQL migrations and SQL isolation tests
+scripts/             widget build, widget demo, illustration tool
+tests/               automated tests
+docs/                architecture, pricing, chat evaluation, local setup
+```
+
+## Useful commands
+
+| Command                       | What it does                                           |
+| ----------------------------- | ------------------------------------------------------ |
+| `npm run dev`                 | Start the app (also rebuilds `public/widget.js`)       |
+| `npm run build` / `npm start` | Production build and server                            |
+| `npm test`                    | Run all automated tests                                |
+| `npm run lint`                | ESLint                                                 |
+| `npm run typecheck`           | TypeScript check                                       |
+| `npm run format:check`        | Prettier check (`npm run format` fixes)                |
+| `npm run build:widget`        | Rebuild `public/widget.js`                             |
+| `npm run widget:demo`         | Try the widget on a sample website, no database needed |
+
+## Documentation
+
+- [docs/local-setup.md](docs/local-setup.md): run it on your machine, step by step
+- [docs/architecture.md](docs/architecture.md): how each part is built and why, with known limitations
+- [docs/pricing.md](docs/pricing.md): proposed plans and unit economics (USD)
+- [docs/chat-evaluation.md](docs/chat-evaluation.md): how to check answer quality before launch
+- [CLAUDE.md](CLAUDE.md): the product brief and working rules for AI coding agents
+
+## Status
+
+| Phase | Scope                                                                          | State |
+| ----- | ------------------------------------------------------------------------------ | ----- |
+| 0     | Foundations, design system                                                     | Done  |
+| 1     | Google sign-in, workspaces, assistants, dashboard                              | Done  |
+| 2     | Knowledge ingestion (URL, PDF, TXT, FAQ) with background jobs                  | Done  |
+| 3     | Grounded AI chat with streaming and a preview                                  | Done  |
+| 4     | Embeddable widget, allowed websites, limits, install and appearance tabs       | Done  |
+| 5     | Usage metering and plans, conversations dashboard, security review, monitoring | Next  |
+
+The automated tests cover the logic around the model (retrieval scoping, prompt safety, fallbacks, limits, origin checks, the widget's behaviour). They do not call OpenAI, so answer quality still needs the manual checklist in `docs/chat-evaluation.md`.
+
+## Security notes
+
+- Secrets live only in server environment variables. Nothing secret is ever sent to the browser or into `widget.js`.
+- Customer-submitted URLs are fetched with protection against reaching internal networks (private ranges, cloud metadata, DNS rebinding, redirects).
+- Uploads are checked by extension, type and file signature, and stored privately under random names.
+- The public widget API checks the browser `Origin` against the owner's allowed websites, but treats that as a hint, not authentication; rate limits and the daily cap are the real protection.
+
+Report security problems privately to the project owner rather than opening a public issue.

@@ -1,4 +1,4 @@
-import { Bot, LogOut } from "lucide-react";
+import { BarChart3, Bot, LogOut, MessageSquare } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/brand/theme-toggle";
 import { NavLink } from "@/components/dashboard/nav-link";
@@ -22,6 +22,8 @@ function SignOut() {
 }
 
 const NAV_ICON = <Bot className="size-4" aria-hidden />;
+const CONVERSATIONS_ICON = <MessageSquare className="size-4" aria-hidden />;
+const USAGE_ICON = <BarChart3 className="size-4" aria-hidden />;
 
 export function DashboardShell({ workspaceName, email, children }: ShellProps) {
   const initial = workspaceName.trim().charAt(0).toUpperCase() || "W";
@@ -48,6 +50,16 @@ export function DashboardShell({ workspaceName, email, children }: ShellProps) {
           <NavLink href="/dashboard/assistants" variant="sidebar" icon={NAV_ICON}>
             Assistants
           </NavLink>
+          <NavLink
+            href="/dashboard/conversations"
+            variant="sidebar"
+            icon={CONVERSATIONS_ICON}
+          >
+            Conversations
+          </NavLink>
+          <NavLink href="/dashboard/usage" variant="sidebar" icon={USAGE_ICON}>
+            Usage
+          </NavLink>
         </nav>
 
         <div className="border-border mt-auto space-y-3 border-t p-4">
@@ -73,6 +85,12 @@ export function DashboardShell({ workspaceName, email, children }: ShellProps) {
         <nav aria-label="Main" className="flex gap-1 px-4 pb-3 sm:px-6">
           <NavLink href="/dashboard/assistants" icon={NAV_ICON}>
             <span className="ml-1.5">Assistants</span>
+          </NavLink>
+          <NavLink href="/dashboard/conversations" icon={CONVERSATIONS_ICON}>
+            <span className="ml-1.5">Conversations</span>
+          </NavLink>
+          <NavLink href="/dashboard/usage" icon={USAGE_ICON}>
+            <span className="ml-1.5">Usage</span>
           </NavLink>
         </nav>
       </header>

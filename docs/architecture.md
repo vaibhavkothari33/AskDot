@@ -138,3 +138,15 @@ Tokens in `app/globals.css`. Light default; dark via `prefers-color-scheme`, ove
 - Visitor chats do not yet appear in a dashboard list (the data is stored; that is Phase 5).
 
 **Local run book.** Run `supabase/migrations/0006_widget.sql`, then `supabase/tests/rls_widget.sql` (expect four `PASS` notices). Publish an assistant, then open its **Install** tab. In development a page on localhost works without adding a domain.
+
+## Phase 5, slice 1: usage metering and the conversations dashboard
+
+**Metering.** `usage_events` (migration `0007_usage.sql`) holds one row per assistant reply: tokens, estimated cost, whether a model was called, whether the fallback was used. It stores no message text and has no foreign key to conversations or assistants, so purging old visitor chats or deleting an assistant does not erase what was already used this period. It is written from `runChat` (both the dashboard preview and the public widget), and a metering failure is logged but never breaks a chat. Only a completed answer that called the model has `counted = true`; greetings, "nothing found" fallbacks and failures do not count against a plan (see `docs/pricing.md`).
+
+**Reads.** `workspace_usage_daily` is a SECURITY INVOKER SQL function, so Row Level Security limits it to the caller's workspace. `GET /api/v1/analytics/overview?days=30` and the Usage page use it. Days are UTC.
+
+**Conversations.** `/dashboard/conversations` lists chats for the workspace (filter by assistant, paginated); the detail page shows the transcript as plain text, with sources and a "used fallback" marker. Reads go through the user-scoped client, so RLS applies as well as the workspace filter.
+
+**Run book.** Run `supabase/migrations/0007_usage.sql`, then `supabase/tests/rls_usage.sql` (expect three `PASS` notices).
+
+**Not yet done in Phase 5.** Plan limits and enforcement (subscriptions table, monthly and daily caps by plan), the 80% and 100% banners, a retention job for old conversations of paid plans, the security review, error monitoring, and backup checks. Usage before migration 0007 was applied is not backfilled.

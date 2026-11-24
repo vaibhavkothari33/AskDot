@@ -4,6 +4,7 @@ import { z } from "zod";
 import { AppError, toApiError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
 import { corsHeaders } from "@/server/security/cors";
+import { readLimitedJson } from "@/lib/api/body";
 
 /** Passed to handlers so they can mark the request's Origin as allowed once it has been checked. */
 export interface CorsState {
@@ -67,17 +68,7 @@ const MAX_PUBLIC_BODY = 16 * 1024;
 
 /** Small, size-limited JSON body reader for public endpoints. */
 export async function readPublicJson(req: Request): Promise<unknown> {
-  const declared = Number(req.headers.get("content-length") ?? 0);
-  if (declared > MAX_PUBLIC_BODY)
-    throw new AppError("bad_request", "Request body too large.");
-  const text = await req.text();
-  if (text.length > MAX_PUBLIC_BODY)
-    throw new AppError("bad_request", "Request body too large.");
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new AppError("bad_request", "Body must be valid JSON.");
-  }
+  return readLimitedJson(req, MAX_PUBLIC_BODY);
 }
 
 /** The visitor's random id, kept in their own browser. Must be a UUID. */

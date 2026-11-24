@@ -14,8 +14,22 @@ export function corsHeaders(allowedOrigin: string): Record<string, string> {
   };
 }
 
-/** Best-effort client address from the proxy headers. Only the keyed hash is ever stored. */
-export function clientIp(headers: Headers): string {
+/**
+ * Best-effort client address. Only the keyed hash is ever stored.
+ *
+ * `X-Forwarded-For` is only trustworthy when a proxy you control overwrites it (Vercel does).
+ * Anywhere else a client can send any value and dodge the per-address limits. Set
+ * CLIENT_IP_HEADER to the header your platform sets itself (for example `cf-connecting-ip`
+ * behind Cloudflare, or `x-vercel-forwarded-for` on Vercel); when it is set and missing, the
+ * request lands in the shared "unknown" bucket instead of falling back to a spoofable header.
+ */
+export function clientIp(
+  headers: Headers,
+  trustedHeader: string | undefined = process.env.CLIENT_IP_HEADER?.trim().toLowerCase(),
+): string {
+  if (trustedHeader) {
+    return headers.get(trustedHeader)?.split(",")[0]?.trim() || "unknown";
+  }
   const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   return forwarded || headers.get("x-real-ip")?.trim() || "unknown";
 }

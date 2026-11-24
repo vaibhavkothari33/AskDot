@@ -64,6 +64,7 @@ function harness(
     status?: Assistant["status"];
     domains?: string[];
     allowLocalhost?: boolean;
+    dailyCap?: number;
     convoVisitor?: string;
     config?: Awaited<ReturnType<PublicStore["widgetConfig"]>>;
   } = {},
@@ -118,6 +119,7 @@ function harness(
         ? { allowed: false, hits: limit + 1, retryAfterSeconds: 17 }
         : { allowed: true, hits: 1, retryAfterSeconds: 0 };
     },
+    dailyCapFor: async () => opts.dailyCap ?? 100,
   };
 
   const chatStore = {
@@ -281,6 +283,41 @@ describe("getPublicConfig", () => {
 });
 
 // ---------- starting a conversation ----------
+
+describe("abuse limits on the public endpoints", () => {
+  it("limits settings loads per network address, before touching the database", async () => {
+    const h = harness();
+    h.deny.add("config-ip:iphash");
+    const err = await reject(
+      getPublicConfig(h.deps, PUBLIC_ID, ORIGIN, cors(), "iphash"),
+    );
+    expect(err).toMatchObject({ code: "rate_limited" });
+    // it stopped at the limiter: nothing else was checked
+    expect(h.rateCalls.map((c) => c.key)).toEqual(["config-ip:iphash"]);
+  });
+
+  it("does not rate limit settings loads when no address is given (server-side callers)", async () => {
+    const h = harness();
+    await getPublicConfig(h.deps, PUBLIC_ID, ORIGIN, cors());
+    expect(h.rateCalls.some((c) => c.key.startsWith("config-ip:"))).toBe(false);
+  });
+
+  it("caps new conversations per visitor id and per assistant", async () => {
+    for (const key of [`start-visitor:${AS}:${VISITOR}`, `start-assistant:${AS}`]) {
+      const h = harness();
+      h.deny.add(key);
+      const err = await reject(
+        startPublicConversation(
+          h.deps,
+          { publicId: PUBLIC_ID, origin: ORIGIN, visitorId: VISITOR, ipHash: "iphash" },
+          cors(),
+        ),
+      );
+      expect(err).toMatchObject({ code: "rate_limited" });
+      expect(h.created).toHaveLength(0);
+    }
+  });
+});
 
 describe("startPublicConversation", () => {
   const start = (h: Harness, over: Record<string, unknown> = {}) =>
@@ -446,6 +483,12 @@ describe("preparePublicMessage", () => {
       fallback: "Sorry, call us on 020 7946 0000.",
     });
     expect(h.chatStore.insertUserMessage).not.toHaveBeenCalled();
+  });
+
+  it("uses the daily cap of the workspace plan", async () => {
+    const h = harness({ dailyCap: 20 });
+    await preparePublicMessage(h.deps, args(), cors());
+    expect(h.rateCalls.find((c) => c.key === `assistant-day:${AS}`)?.limit).toBe(20);
   });
 
   it("rejects a duplicate client message id", async () => {

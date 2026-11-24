@@ -6,13 +6,19 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { requireWorkspaceContext } from "@/lib/auth/session";
+import { AllowanceBanner } from "@/components/usage/plan-summary";
 import { listAssistantsForWorkspace } from "@/server/services/assistants";
+import { getPlanState } from "@/server/services/plans";
 
 export const metadata: Metadata = { title: "Assistants" };
 
 export default async function AssistantsPage() {
   const ctx = await requireWorkspaceContext();
-  const { items, total } = await listAssistantsForWorkspace(ctx, { page: 1, limit: 50 });
+  const [{ items, total }, plan] = await Promise.all([
+    listAssistantsForWorkspace(ctx, { page: 1, limit: 50 }),
+    // the banner is a courtesy: a failure to read the plan must not break the page
+    getPlanState(ctx.db, ctx.workspace.id).catch(() => null),
+  ]);
 
   return (
     <>
@@ -32,6 +38,8 @@ export default async function AssistantsPage() {
           )
         }
       />
+
+      {plan && <AllowanceBanner state={plan} />}
 
       {total === 0 ? (
         <EmptyState

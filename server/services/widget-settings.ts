@@ -14,9 +14,13 @@ import {
   upsertWidgetConfig,
   type WidgetConfigRow,
 } from "@/server/repositories/widget";
+import type { Plan } from "@/lib/plans";
 import { getAssistantOrThrow } from "@/server/services/assistants";
+import { getPlanFor, limitReached } from "@/server/services/plans";
 
 type Ctx = Pick<WorkspaceContext, "db" | "workspace">;
+
+const domainLimit = (plan: Plan) => plan.domainsPerAssistant;
 
 function withDefaults(row: WidgetConfigRow | null): WidgetConfigRow {
   return row
@@ -27,7 +31,8 @@ function withDefaults(row: WidgetConfigRow | null): WidgetConfigRow {
 /** Owner view of an assistant's widget: settings (with defaults), domains, and today's usage. */
 export async function getWidgetSettings(ctx: Ctx, assistantId: string) {
   const assistant = await getAssistantOrThrow(ctx, assistantId); // membership check
-  const [config, domains, usedToday] = await Promise.all([
+  const [plan, config, domains, usedToday] = await Promise.all([
+    getPlanFor(ctx.db, ctx.workspace.id),
     getWidgetConfig(ctx.db, ctx.workspace.id, assistant.id),
     listDomains(ctx.db, ctx.workspace.id, assistant.id),
     currentWindowHits(
@@ -44,8 +49,9 @@ export async function getWidgetSettings(ctx: Ctx, assistantId: string) {
     },
     config: withDefaults(config),
     domains,
-    usage: { today: usedToday, dailyCap: LIMITS.widget.assistantPerDay.limit },
-    limits: { maxDomains: LIMITS.widget.maxDomainsPerAssistant },
+    usage: { today: usedToday, dailyCap: plan.dailyPerAssistant },
+    limits: { maxDomains: domainLimit(plan) },
+    plan: { id: plan.id, name: plan.name },
   };
 }
 
@@ -72,11 +78,10 @@ export async function addAllowedDomain(ctx: Ctx, assistantId: string, raw: strin
   }
 
   const existing = await listDomains(ctx.db, ctx.workspace.id, assistant.id);
-  if (existing.length >= LIMITS.widget.maxDomainsPerAssistant) {
-    throw new AppError(
-      "conflict",
-      `You can add up to ${LIMITS.widget.maxDomainsPerAssistant} websites. Remove one to add another.`,
-    );
+  const plan = await getPlanFor(ctx.db, ctx.workspace.id);
+  const max = domainLimit(plan);
+  if (existing.length >= max) {
+    throw limitReached(max === 1 ? "website" : "websites", max, plan.name);
   }
   const created = await addDomain(
     createAdminClient(),

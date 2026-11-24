@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { connection } from "next/server";
 import { preflight, publicRoute } from "@/lib/api/public-handler";
+import { clientIp, hashIp } from "@/server/security/cors";
 import {
   allowedOriginForBot,
   defaultPublicDeps,
@@ -16,6 +17,7 @@ export const GET = publicRoute<Params>(async ({ req, params, cors }) => {
     params.publicId,
     req.headers.get("origin"),
     cors,
+    hashIp(clientIp(req.headers)),
   );
   return NextResponse.json(
     { data: config },

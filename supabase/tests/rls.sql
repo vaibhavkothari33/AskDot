@@ -13,13 +13,25 @@ select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}', true);
 
 do $$
-declare ws uuid; n int;
 begin
-  ws := public.create_workspace('A Co', null);
-  insert into public.assistants (workspace_id, name) values (ws, 'A bot');
+  perform public.create_workspace('A Co', null);
+  raise notice 'PASS: A created a workspace';
+end $$;
+
+-- the server (service role) creates assistants; here the test plays that part
+reset role;
+insert into public.assistants (workspace_id, name)
+  select id, 'A bot' from public.workspaces where name = 'A Co';
+set local role authenticated;
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}', true);
+
+do $$
+declare n int;
+begin
   select count(*) into n from public.assistants;
   if n <> 1 then raise exception 'FAIL: A should see 1 assistant, saw %', n; end if;
-  raise notice 'PASS: A created and can read own data';
+  raise notice 'PASS: A can read own data';
 end $$;
 
 -- ===== user B must see nothing of A's =====
@@ -58,16 +70,18 @@ begin
   end;
 end $$;
 
--- B cannot update or delete A's assistant (affects 0 rows under RLS)
+-- B cannot update or delete assistants at all through the API (0009 revoked the privileges;
+-- before it, RLS made these affect 0 rows). Either way A's data is untouched.
 do $$
-declare n int;
 begin
-  update public.assistants set name = 'hacked';
-  get diagnostics n = row_count;
-  if n <> 0 then raise exception 'FAIL: B updated % rows', n; end if;
-  delete from public.assistants;
-  get diagnostics n = row_count;
-  if n <> 0 then raise exception 'FAIL: B deleted % rows', n; end if;
+  begin
+    update public.assistants set name = 'hacked';
+    raise exception 'FAIL: B updated assistants';
+  exception when insufficient_privilege then null; end;
+  begin
+    delete from public.assistants;
+    raise exception 'FAIL: B deleted assistants';
+  exception when insufficient_privilege then null; end;
   raise notice 'PASS: B cannot update or delete A data';
 end $$;
 

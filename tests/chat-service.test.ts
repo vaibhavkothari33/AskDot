@@ -107,6 +107,8 @@ class MemoryStore implements ChatStore {
   assistantRows: AssistantMessageRow[] = [];
   failAssistantInsert = false;
   failUsage = false;
+  overAllowance = false;
+  failAllowance = false;
   usage: UsageEventInput[] = [];
   private seq = 0;
 
@@ -155,6 +157,10 @@ class MemoryStore implements ChatStore {
     this.assistantRows.push(row);
     this.messages.push({ conversationId, role: "assistant", content: row.content });
     return UUID(9000 + this.assistantRows.length);
+  }
+  async withinMonthlyAllowance() {
+    if (this.failAllowance) throw new Error("plan db down");
+    return !this.overAllowance;
   }
   async recordUsage(e: UsageEventInput) {
     if (this.failUsage) throw new Error("usage db down");
@@ -832,5 +838,37 @@ describe("9. usage metering", () => {
     const s = setup({ store });
     await chat(s, "What time do you open?");
     expect(store.usage).toHaveLength(1);
+  });
+
+  it("over the monthly allowance: shows the fallback, skips search and the model, and is not counted", async () => {
+    const store = new MemoryStore();
+    store.overAllowance = true;
+    const s = setup({ store });
+    const { events } = await chat(s, "What time do you open?");
+    expect(text(events)).toBe("Sorry, I don't know. Call us. (A bot)");
+    expect(last(events)).toMatchObject({ type: "done", usedFallback: true });
+    expect(s.model.requests).toHaveLength(0);
+    expect(s.retriever.calls).toHaveLength(0);
+    expect(store.assistantRows[0]).toMatchObject({
+      errorCode: "plan_limit",
+      model: null,
+    });
+    expect(store.usage[0]?.counted).toBe(false);
+  });
+
+  it("still answers greetings when over the allowance (they cost nothing)", async () => {
+    const store = new MemoryStore();
+    store.overAllowance = true;
+    const s = setup({ store });
+    const { events } = await chat(s, "hello");
+    expect(text(events)).not.toBe("Sorry, I don't know. Call us. (A bot)");
+  });
+
+  it("keeps answering if the plan cannot be read", async () => {
+    const store = new MemoryStore();
+    store.failAllowance = true;
+    const s = setup({ store });
+    const { events } = await chat(s, "What time do you open?");
+    expect(last(events)).toMatchObject({ type: "done", usedFallback: false });
   });
 });

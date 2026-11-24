@@ -150,3 +150,41 @@ Tokens in `app/globals.css`. Light default; dark via `prefers-color-scheme`, ove
 **Run book.** Run `supabase/migrations/0007_usage.sql`, then `supabase/tests/rls_usage.sql` (expect three `PASS` notices).
 
 **Not yet done in Phase 5.** Plan limits and enforcement (subscriptions table, monthly and daily caps by plan), the 80% and 100% banners, a retention job for old conversations of paid plans, the security review, error monitoring, and backup checks. Usage before migration 0007 was applied is not backfilled.
+
+## Phase 5, slice 2: plans and limits (no payments yet)
+
+**Plans** live in `lib/plans.ts` (numbers from `docs/pricing.md`; change them there). A workspace's plan comes from `subscriptions` (migration `0008_subscriptions.sql`): no row, or a row that is not `active`/`trialing`, or one past its period end, is **Free**. Unknown plan names also resolve to Free, never to a paid plan. Members can read their own row but not the provider id columns; only the server (or you, in the SQL editor) can write it.
+
+**What is enforced, and where.**
+
+| Limit                                                     | Where                                                                                                                                                                                            |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Answers per month                                         | `runChat`, before search and the model. Over the limit, the owner's fallback message is shown, nothing is counted, and the reply is stored with `error_code = plan_limit`. Greetings still work. |
+| Answers per assistant per day                             | public widget path (`dailyCapFor`), using the plan's number                                                                                                                                      |
+| Assistants, sources per assistant, websites per assistant | the services that create them, with a "your plan allows N" message                                                                                                                               |
+
+The billing period is the UTC calendar month on Free and the subscription period on paid plans. The Usage page shows the plan, a progress bar and the 80% and 100% banners (Assistants page too).
+
+**Behaviour to know.**
+
+- The monthly check is a soft limit: a burst of simultaneous messages can overshoot by a few answers. The daily cap and rate limits still bound cost.
+- If the plan cannot be read, chat keeps working (and is logged); the widget daily cap falls back to the Free number, never to unlimited.
+- Everyone is on Free until a row exists, so local testing is capped at 150 answers a month and 20 a day per assistant. To give yourself or a pilot customer more, run in the SQL editor:
+
+```sql
+insert into public.subscriptions (workspace_id, plan, status)
+values ('<workspace uuid>', 'starter', 'active')
+on conflict (workspace_id) do update set plan = excluded.plan, status = excluded.status;
+```
+
+**Run book.** Run `supabase/migrations/0008_subscriptions.sql`, then `supabase/tests/rls_subscriptions.sql` (expect four `PASS` notices).
+
+**Not done.** Checkout and upgrade buttons (the banner says paid plans are coming), removing the "Powered by" line on Growth and Scale, 90-day history on those plans (retention is still 30 days for all), annual billing.
+
+## Phase 5, slice 3: security hardening and the admin page
+
+The full review, findings and checklist are in `docs/security.md`. Code changes: assistants are written only by the server (migration `0009`), one workspace per user, new limits on widget settings loads, new chats and source creation/retry, a same-origin guard on dashboard writes and sign-out, streaming body-size limits, baseline security headers, `CLIENT_IP_HEADER` for trustworthy per-address limits, and a startup check for the Inngest keys in production.
+
+**Admin page** (`/admin`, migration `0010_admin.sql`). Access: a verified Google email listed in `ADMIN_EMAILS`. It shows platform totals and every workspace (owner email, plan, assistants, sources, answers this month, AI cost) and lets an admin set a workspace's plan, which replaces the SQL snippet in the plans section above. The cross-tenant SQL functions are service-role only.
+
+**Run book.** Run `0009_security_hardening.sql` and `0010_admin.sql`, then `supabase/tests/rls_hardening.sql` and `rls_admin.sql`. Re-run `rls.sql` (it was updated for the revoked privileges). Add `ADMIN_EMAILS=you@example.com` to `.env.local` and restart.

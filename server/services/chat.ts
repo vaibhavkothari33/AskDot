@@ -22,6 +22,7 @@ import { countTokens } from "@/server/ingestion/chunking/chunker";
 import * as repo from "@/server/repositories/chat";
 import * as usageRepo from "@/server/repositories/usage";
 import { getAssistantOrThrow } from "@/server/services/assistants";
+import { getPlanState } from "@/server/services/plans";
 import type { Assistant } from "@/types/assistant";
 
 // ---------- dependencies (injectable so the whole flow is testable without network) ----------
@@ -49,6 +50,8 @@ export interface ChatStore {
   ): Promise<string>;
   /** One metering row per reply. Must never block or fail a chat. */
   recordUsage(event: usageRepo.UsageEventInput): Promise<void>;
+  /** False once the workspace has used its plan's messages for this billing period. */
+  withinMonthlyAllowance(workspaceId: string): Promise<boolean>;
 }
 
 export interface ChatDeps {
@@ -71,6 +74,8 @@ function defaultStore(): ChatStore {
     recentMessages: (s, c, l) => repo.recentMessages(admin, s, c, l),
     insertAssistantMessage: (s, c, r) => repo.insertAssistantMessage(admin, s, c, r),
     recordUsage: (e) => usageRepo.insertUsageEvent(admin, e),
+    withinMonthlyAllowance: async (workspaceId) =>
+      (await getPlanState(admin, workspaceId)).messages.level !== "limit",
   };
 }
 
@@ -317,6 +322,36 @@ export async function* runChat(
       errorCode: null,
     });
     yield { type: "done", messageId, usedFallback: false, sources: [] };
+    return;
+  }
+
+  // --- plan limit: before any paid work (embedding, search, model). Over the monthly
+  // allowance the owner's fallback message is shown, as docs/pricing.md promises. ---
+  let withinPlan = true;
+  try {
+    withinPlan = await deps.store.withinMonthlyAllowance(scope.workspaceId);
+  } catch (err) {
+    // If the plan cannot be read, keep serving; the daily cap and rate limits still bound cost.
+    logger.error("quota_check_failed", {
+      message: err instanceof Error ? err.message : "unknown",
+    });
+  }
+  if (!withinPlan) {
+    logger.warn("monthly_allowance_reached", { assistantId: scope.assistantId });
+    yield { type: "delta", text: fallback };
+    const messageId = await save({
+      content: fallback,
+      status: "completed",
+      sources: [],
+      retrieval: [],
+      usedFallback: true,
+      model: null,
+      promptTokens: null,
+      completionTokens: null,
+      costUsd: null,
+      errorCode: "plan_limit",
+    });
+    yield { type: "done", messageId, usedFallback: true, sources: [] };
     return;
   }
 

@@ -17,6 +17,8 @@ import {
   type ChatDeps,
   type PreparedChat,
 } from "@/server/services/chat";
+import { PLANS } from "@/lib/plans";
+import { getPlanFor } from "@/server/services/plans";
 import type { Assistant } from "@/types/assistant";
 
 // ---------- dependencies (injectable for tests) ----------
@@ -39,6 +41,8 @@ export interface PublicStore {
     limit: number,
     windowSeconds: number,
   ): Promise<repo.RateLimitResult>;
+  /** Messages per day one assistant may answer on this workspace's plan. */
+  dailyCapFor(workspaceId: string): Promise<number>;
 }
 
 export interface PublicDeps {
@@ -59,6 +63,17 @@ export function defaultPublicDeps(): PublicDeps {
       createConversation: (s, v) => repo.createWidgetConversation(admin, s, v),
       getConversation: (id) => repo.getWidgetConversation(admin, id),
       rateLimit: (k, l, w) => repo.checkRateLimit(admin, k, l, w),
+      dailyCapFor: async (workspaceId) => {
+        try {
+          return (await getPlanFor(admin, workspaceId)).dailyPerAssistant;
+        } catch (err) {
+          // plan unreadable: fall back to the lowest cap rather than an unlimited one
+          logger.error("daily_cap_lookup_failed", {
+            message: err instanceof Error ? err.message : "unknown",
+          });
+          return PLANS.free.dailyPerAssistant;
+        }
+      },
     },
     chat: defaultChatDeps,
     allowLocalhost: process.env.NODE_ENV === "development",
@@ -133,7 +148,17 @@ export async function getPublicConfig(
   publicId: string,
   origin: string | null,
   cors: CorsState,
+  ipHash?: string,
 ): Promise<PublicWidgetConfig> {
+  // Unauthenticated and it reads the database, so it is limited per network address too.
+  if (ipHash) {
+    await enforce(
+      deps,
+      `config-ip:${ipHash}`,
+      LIMITS.widget.configPerMinute,
+      "Too many requests. Please wait a moment.",
+    );
+  }
   const bot = await botByPublicId(deps, publicId);
   // A browser always sends Origin on cross-origin requests, so a missing Origin means a
   // non-browser caller. The data is public, so serve it, but without CORS headers.
@@ -171,6 +196,20 @@ export async function startPublicConversation(
     `ip:${args.ipHash}`,
     LIMITS.widget.ipPerHour,
     "Too many requests. Please wait a moment.",
+  );
+  // The visitor id is chosen by the browser, so a bot can mint endless ids: also cap how many
+  // conversations one assistant can start in total.
+  await enforce(
+    deps,
+    `start-visitor:${bot.id}:${args.visitorId}`,
+    LIMITS.widget.startPerVisitorHour,
+    "You have started too many chats. Please try again later.",
+  );
+  await enforce(
+    deps,
+    `start-assistant:${bot.id}`,
+    LIMITS.widget.startPerAssistantHour,
+    "This assistant is busy right now. Please try again shortly.",
   );
   const conversationId = await deps.store.createConversation(
     { workspaceId: bot.workspace_id, assistantId: bot.id },
@@ -240,9 +279,10 @@ export async function preparePublicMessage(
   );
 
   // the assistant's own daily budget: when it is used up, visitors get the owner's fallback message
+  const dailyCap = await deps.store.dailyCapFor(bot.workspace_id);
   const cap = await deps.store.rateLimit(
     `assistant-day:${bot.id}`,
-    LIMITS.widget.assistantPerDay.limit,
+    dailyCap,
     LIMITS.widget.assistantPerDay.windowSeconds,
   );
   if (!cap.allowed) {

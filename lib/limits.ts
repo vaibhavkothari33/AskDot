@@ -1,7 +1,5 @@
 /** Central limits. Change here, not at call sites. */
 export const LIMITS = {
-  /** Sources per assistant (MVP cost control). */
-  maxSourcesPerAssistant: 50,
   file: {
     maxBytes: 8 * 1024 * 1024,
     allowed: [
@@ -59,12 +57,15 @@ export const LIMITS = {
     /** USD per 1M tokens, used for ESTIMATED cost only. Update when pricing changes. */
     pricing: { inputPerMTok: 0.4, outputPerMTok: 1.6 },
   },
+  /** Signed-in dashboard API: writes per user per minute (per server instance, defence in depth). */
+  api: { mutations: { limit: 120, windowMs: 60_000 } },
+  /** New knowledge sources per workspace per hour. Each one costs a crawl or an embedding run. */
+  sourcesPerHour: { limit: 30, windowSeconds: 3_600 },
   /**
    * Public widget limits. Anonymous visitors spend the owner's AI credit, so these are
    * deliberately tight. Windows are fixed (UTC) and counted in Postgres.
    */
   widget: {
-    maxDomainsPerAssistant: 10,
     /** Per visitor (random id kept in their browser). */
     visitorPerMinute: { limit: 10, windowSeconds: 60 },
     visitorPerDay: { limit: 40, windowSeconds: 86_400 },
@@ -72,6 +73,11 @@ export const LIMITS = {
     assistantPerDay: { limit: 100, windowSeconds: 86_400 },
     /** Per network address (stored only as a keyed hash). */
     ipPerHour: { limit: 60, windowSeconds: 3_600 },
+    /** Widget settings loads per network address. Browsers also cache them for 30 seconds. */
+    configPerMinute: { limit: 120, windowSeconds: 60 },
+    /** New conversations, so one visitor or one site cannot flood the database with empty chats. */
+    startPerVisitorHour: { limit: 10, windowSeconds: 3_600 },
+    startPerAssistantHour: { limit: 300, windowSeconds: 3_600 },
     /** Visitor chats are deleted after this many days. */
     retentionDays: 30,
   },

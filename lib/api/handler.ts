@@ -4,6 +4,10 @@ import { z } from "zod";
 import { AppError, toApiError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
 import { getWorkspaceContext, type WorkspaceContext } from "@/lib/auth/session";
+import { readLimitedJson } from "@/lib/api/body";
+import { isSameOriginRequest, WRITE_METHODS } from "@/lib/api/origin";
+import { LIMITS } from "@/lib/limits";
+import { rateLimit } from "@/lib/rate-limit";
 
 const MAX_BODY_BYTES = 64 * 1024;
 
@@ -21,8 +25,22 @@ export function apiRoute<P = Record<string, never>>(
     await connection();
     const requestId = crypto.randomUUID();
     try {
+      // A write that came from another website is refused before anything else happens.
+      if (WRITE_METHODS.has(req.method) && !isSameOriginRequest(req, appUrl())) {
+        throw new AppError("forbidden", "This request was not allowed.");
+      }
       const ctx = await getWorkspaceContext();
       if (!ctx) throw new AppError("unauthorized", "Sign in required.");
+      if (WRITE_METHODS.has(req.method)) {
+        // Per server instance, so a defence in depth rather than the main limit. Expensive
+        // actions (chat, sources) have their own, shared limits.
+        const r = rateLimit(`api-write:${ctx.user.id}`, LIMITS.api.mutations);
+        if (!r.ok) {
+          throw new AppError("rate_limited", "Too many requests. Please slow down.", {
+            retryAfterSeconds: Math.ceil(r.retryAfterMs / 1000),
+          });
+        }
+      }
       const res = await handler({ req, ctx, params: await params });
       res.headers.set("x-request-id", requestId);
       return res;
@@ -38,17 +56,20 @@ export function apiRoute<P = Record<string, never>>(
         });
       }
       const { status, body } = toApiError(e, requestId);
-      return NextResponse.json(body, { status, headers: { "x-request-id": requestId } });
+      const headers: Record<string, string> = { "x-request-id": requestId };
+      if (e instanceof AppError && e.code === "rate_limited") {
+        const retry = (e.details as { retryAfterSeconds?: number } | undefined)
+          ?.retryAfterSeconds;
+        if (retry) headers["retry-after"] = String(retry);
+      }
+      return NextResponse.json(body, { status, headers });
     }
   };
 }
 
+const appUrl = () => process.env.NEXT_PUBLIC_APP_URL ?? null;
+
+/** Size-limited JSON body (counted as it streams in, not just from the declared length). */
 export async function readJson(req: Request): Promise<unknown> {
-  const len = Number(req.headers.get("content-length") ?? 0);
-  if (len > MAX_BODY_BYTES) throw new AppError("bad_request", "Request body too large.");
-  try {
-    return await req.json();
-  } catch {
-    throw new AppError("bad_request", "Body must be valid JSON.");
-  }
+  return readLimitedJson(req, MAX_BODY_BYTES);
 }

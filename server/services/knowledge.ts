@@ -19,7 +19,9 @@ import {
 } from "@/server/repositories/knowledge";
 import { FileValidationError, validateUpload } from "@/server/security/file-validation";
 import { BlockedUrlError, parsePublicUrl } from "@/server/security/url-guard";
+import { checkRateLimit } from "@/server/repositories/widget";
 import { getAssistantOrThrow } from "@/server/services/assistants";
+import { getPlanFor, limitReached } from "@/server/services/plans";
 import type { KnowledgeSource } from "@/types/knowledge";
 
 type Ctx = Pick<WorkspaceContext, "db" | "workspace" | "user">;
@@ -31,14 +33,34 @@ async function requireAssistant(ctx: Ctx, assistantId: string) {
   await getAssistantOrThrow(ctx, assistantId);
 }
 
-async function requireQuota(ctx: Ctx, assistantId: string) {
-  const n = await countSources(ctx.db, ctx.workspace.id, assistantId);
-  if (n >= LIMITS.maxSourcesPerAssistant) {
+/**
+ * Every new source or retry costs a crawl or an embedding run, so adding and retrying is limited
+ * per workspace per hour. Counted in Postgres, so it holds across server instances.
+ */
+async function throttleIngestion(ctx: Ctx) {
+  const r = await checkRateLimit(
+    createAdminClient(),
+    `sources:${ctx.workspace.id}`,
+    LIMITS.sourcesPerHour.limit,
+    LIMITS.sourcesPerHour.windowSeconds,
+  );
+  if (!r.allowed) {
     throw new AppError(
-      "conflict",
-      `This assistant has reached the limit of ${LIMITS.maxSourcesPerAssistant} sources. Delete one to add another.`,
+      "rate_limited",
+      "You have added a lot of sources in a short time. Please wait a while and try again.",
+      { retryAfterSeconds: r.retryAfterSeconds },
     );
   }
+}
+
+async function requireQuota(ctx: Ctx, assistantId: string) {
+  const [n, plan] = await Promise.all([
+    countSources(ctx.db, ctx.workspace.id, assistantId),
+    getPlanFor(ctx.db, ctx.workspace.id),
+  ]);
+  const max = plan.sourcesPerAssistant;
+  if (n >= max) throw limitReached("sources per assistant", max, plan.name);
+  await throttleIngestion(ctx);
 }
 
 /** Queues background processing. If the queue is unreachable the source is marked failed, retryable. */
@@ -179,6 +201,7 @@ export async function retrySource(ctx: Ctx, sourceId: string) {
   if (source.status === "pending" || source.status === "processing") {
     throw new AppError("conflict", "This source is already being processed.");
   }
+  await throttleIngestion(ctx);
   await updateSource(createAdminClient(), ctx.workspace.id, sourceId, {
     status: "pending",
     error_message: null,

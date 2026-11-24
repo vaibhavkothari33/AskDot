@@ -6,6 +6,8 @@ interface Props {
   /** Second line, muted: finishes the thought. */
   subtitle: string;
   body?: string;
+  /** Small label above the title, such as "01 · The problem". */
+  eyebrow?: string;
   as?: "h1" | "h2";
   className?: string;
 }
@@ -15,6 +17,7 @@ export function SectionHeading({
   title,
   subtitle,
   body,
+  eyebrow,
   as: Tag = "h2",
   className,
 }: Props) {
@@ -25,6 +28,11 @@ export function SectionHeading({
         className,
       )}
     >
+      {eyebrow && (
+        <p className="text-muted-foreground mb-4 text-xs font-semibold tracking-[0.14em] uppercase">
+          {eyebrow}
+        </p>
+      )}
       <Tag className="text-3xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl">
         {title}
         <span className="text-muted-foreground block">{subtitle}</span>

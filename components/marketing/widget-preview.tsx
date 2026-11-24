@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 /** Static mock of the real product: a customer site with the widget open, and the source panel. */
 export function WidgetPreview() {
   return (
-    <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.35fr_1fr]">
       {/* Customer's website with the widget open */}
       <figure
         className="border-border bg-surface overflow-hidden rounded-[18px] border"

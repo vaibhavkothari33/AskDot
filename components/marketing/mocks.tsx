@@ -1,4 +1,4 @@
-import { Check, MessageCircle } from "lucide-react";
+import { Check, MessageCircle, Globe, FileText, PenLine, ListChecks } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { productConfig } from "@/lib/config";
 import { cn } from "@/lib/utils";
@@ -64,7 +64,7 @@ export function BeforeAfter() {
     { q: "Is your menu PDF up to date?", t: "Unanswered for 1d" },
   ];
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <Panel label="Your inbox today">
         <ul className="divide-border divide-y">
           {open.map((m) => (
@@ -97,18 +97,22 @@ export function BeforeAfter() {
 export function SourceStrip() {
   const cells = [
     {
+      icon: Globe,
       title: "Your website",
       body: "Paste a page address. The assistant reads the text on it.",
     },
     {
+      icon: FileText,
       title: "PDF and text files",
       body: "Upload menus, manuals and policies you already have.",
     },
     {
+      icon: PenLine,
       title: "Written answers",
       body: "Add FAQs and facts in your own words, one at a time.",
     },
     {
+      icon: ListChecks,
       title: "Clear status",
       body: "Every source shows Pending, Processing, Completed or Failed, with a retry.",
     },
@@ -116,10 +120,16 @@ export function SourceStrip() {
   return (
     <div className="bg-dots border-border rounded-[18px] border p-3 sm:p-4">
       <dl className="border-border bg-surface grid divide-y overflow-hidden rounded-xl border sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-        {cells.map((c) => (
-          <div key={c.title} className="border-border p-5 sm:border-b lg:border-b-0">
-            <dt className="text-base font-semibold">{c.title}</dt>
-            <dd className="text-muted-foreground mt-2 text-sm">{c.body}</dd>
+        {cells.map(({ icon: Icon, title, body }) => (
+          <div
+            key={title}
+            className="border-border hover:bg-surface-muted/60 p-6 transition-colors sm:border-b lg:border-b-0"
+          >
+            <span className="bg-surface-muted flex size-10 items-center justify-center rounded-xl">
+              <Icon className="size-5" aria-hidden />
+            </span>
+            <dt className="mt-5 text-base font-semibold">{title}</dt>
+            <dd className="text-muted-foreground mt-2 text-sm leading-relaxed">{body}</dd>
           </div>
         ))}
       </dl>
@@ -130,7 +140,7 @@ export function SourceStrip() {
 /** The assistant admits when it does not know. */
 export function FallbackDemo() {
   return (
-    <div className="grid gap-4 md:grid-cols-[1.2fr_1fr]">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-[1.2fr_1fr]">
       <Panel label="A question your content does not cover">
         <div className="space-y-3">
           <Bubble from="visitor">Do you cater for weddings abroad?</Bubble>
@@ -166,7 +176,7 @@ export function CustomiseAndConversations() {
     { q: "Do you cater abroad?", s: "Fallback", tone: "neutral" as const },
   ];
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <Panel label="Make it match your brand">
         <div className="space-y-4 text-sm">
           <div>

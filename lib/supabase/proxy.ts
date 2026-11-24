@@ -4,7 +4,7 @@ import { getClientEnv } from "@/lib/env/client";
 
 // Only these areas require a session. Anything else (unknown URLs included) falls through
 // to the normal 404 page instead of bouncing signed-out visitors to /login.
-const PROTECTED_PREFIXES = ["/dashboard", "/onboarding", "/api/v1"];
+const PROTECTED_PREFIXES = ["/dashboard", "/onboarding", "/admin", "/api/v1"];
 const PUBLIC_API_PREFIX = "/api/v1/public";
 
 function within(pathname: string, prefix: string) {

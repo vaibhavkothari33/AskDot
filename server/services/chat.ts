@@ -20,6 +20,7 @@ import { VectorRetriever } from "@/server/ai/retrieval/retriever";
 import type { RetrievedChunk, Retriever } from "@/server/ai/retrieval/types";
 import { countTokens } from "@/server/ingestion/chunking/chunker";
 import * as repo from "@/server/repositories/chat";
+import * as usageRepo from "@/server/repositories/usage";
 import { getAssistantOrThrow } from "@/server/services/assistants";
 import type { Assistant } from "@/types/assistant";
 
@@ -46,6 +47,8 @@ export interface ChatStore {
     conversationId: string,
     row: repo.AssistantMessageRow,
   ): Promise<string>;
+  /** One metering row per reply. Must never block or fail a chat. */
+  recordUsage(event: usageRepo.UsageEventInput): Promise<void>;
 }
 
 export interface ChatDeps {
@@ -67,6 +70,7 @@ function defaultStore(): ChatStore {
     insertUserMessage: (s, c, i) => repo.insertUserMessage(admin, s, c, i),
     recentMessages: (s, c, l) => repo.recentMessages(admin, s, c, l),
     insertAssistantMessage: (s, c, r) => repo.insertAssistantMessage(admin, s, c, r),
+    recordUsage: (e) => usageRepo.insertUsageEvent(admin, e),
   };
 }
 
@@ -259,8 +263,9 @@ export async function* runChat(
   const save = async (
     row: Omit<repo.AssistantMessageRow, "latencyMs">,
   ): Promise<string> => {
+    let messageId: string;
     try {
-      return await deps.store.insertAssistantMessage(scope, conversationId, {
+      messageId = await deps.store.insertAssistantMessage(scope, conversationId, {
         ...row,
         latencyMs: deps.now() - started,
       });
@@ -268,8 +273,30 @@ export async function* runChat(
       logger.error("chat_persist_failed", {
         message: err instanceof Error ? err.message : "unknown",
       });
-      return crypto.randomUUID();
+      messageId = crypto.randomUUID();
     }
+    // Metering is separate from the transcript: it must still be counted if saving the
+    // message failed, and a metering failure must never break the chat.
+    try {
+      await deps.store.recordUsage({
+        workspaceId: scope.workspaceId,
+        assistantId: scope.assistantId,
+        conversationId,
+        // Only a completed model answer counts against a plan; greetings, "nothing found"
+        // fallbacks and failures cost the customer nothing.
+        counted: row.status === "completed" && row.model !== null,
+        usedFallback: row.usedFallback,
+        model: row.model,
+        promptTokens: row.promptTokens ?? 0,
+        completionTokens: row.completionTokens ?? 0,
+        costUsd: row.costUsd ?? 0,
+      });
+    } catch (err) {
+      logger.error("usage_record_failed", {
+        message: err instanceof Error ? err.message : "unknown",
+      });
+    }
+    return messageId;
   };
 
   // --- greetings, thanks and goodbyes: answer directly, no search and no model call ---

@@ -14,6 +14,7 @@ import type {
   SearchParams,
 } from "@/server/ai/retrieval/types";
 import type { AssistantMessageRow } from "@/server/repositories/chat";
+import type { UsageEventInput } from "@/server/repositories/usage";
 import {
   buildSources,
   citedSources,
@@ -105,6 +106,8 @@ class MemoryStore implements ChatStore {
   }[] = [];
   assistantRows: AssistantMessageRow[] = [];
   failAssistantInsert = false;
+  failUsage = false;
+  usage: UsageEventInput[] = [];
   private seq = 0;
 
   async conversationExists(s: { workspaceId: string; assistantId: string }, id: string) {
@@ -152,6 +155,10 @@ class MemoryStore implements ChatStore {
     this.assistantRows.push(row);
     this.messages.push({ conversationId, role: "assistant", content: row.content });
     return UUID(9000 + this.assistantRows.length);
+  }
+  async recordUsage(e: UsageEventInput) {
+    if (this.failUsage) throw new Error("usage db down");
+    this.usage.push(e);
   }
 }
 
@@ -786,5 +793,44 @@ describe("recording near-misses for tuning", () => {
       { chunk_id: "far", source_id: "s2", similarity: 0.05, used: false },
     ]);
     expect(s.store.assistantRows[0].usedFallback).toBe(true);
+  });
+});
+
+describe("9. usage metering", () => {
+  it("records one counted event with tokens and cost for a model answer", async () => {
+    const s = setup();
+    await chat(s, "What time do you open?");
+    expect(s.store.usage).toHaveLength(1);
+    const u = s.store.usage[0]!;
+    expect(u).toMatchObject({
+      workspaceId: WS_A,
+      assistantId: AS_A,
+      counted: true,
+    });
+    expect(u.model).not.toBeNull();
+  });
+
+  it("does not count a no-model fallback or a greeting against the plan", async () => {
+    const s = setup({ retriever: new FakeRetriever({}) });
+    await chat(s, "What time do you open?");
+    await chat(s, "hello");
+    expect(s.store.usage).toHaveLength(2);
+    expect(s.store.usage.every((u) => !u.counted)).toBe(true);
+  });
+
+  it("never lets a metering failure break the chat", async () => {
+    const store = new MemoryStore();
+    store.failUsage = true;
+    const s = setup({ store });
+    const { events } = await chat(s, "What time do you open?");
+    expect(last(events).type).toBe("done");
+  });
+
+  it("still meters when saving the reply fails", async () => {
+    const store = new MemoryStore();
+    store.failAssistantInsert = true;
+    const s = setup({ store });
+    await chat(s, "What time do you open?");
+    expect(store.usage).toHaveLength(1);
   });
 });

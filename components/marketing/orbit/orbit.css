@@ -1,0 +1,583 @@
+/*
+ * The 3D hardcovers. Sizes come from three custom properties set on the stage:
+ *   --bw  book width in px (set by the layout code)
+ *   --bh  height, 1.327 x width
+ *   --d   depth (thickness), .085 x width
+ * Per-book values (--cover, --spine, --endpaper, --open, --gx) are set inline / by the loop.
+ */
+
+.orbit-stage {
+  --bh: calc(var(--bw) * 1.327);
+  --d: calc(var(--bw) * 0.085);
+  perspective: 1900px;
+  /* Vertical swipes on empty space still scroll the page; only a book itself captures touch. */
+  touch-action: pan-y;
+}
+
+.orbit-book {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--bw);
+  height: var(--bh);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  transform-style: preserve-3d;
+  /* no will-change: a promoted layer is rasterised once and then scaled, which blurs the
+     printed text when a book grows in the detail view */
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  /* hidden until the first frame has positioned it (and always, without JavaScript) */
+  opacity: 0;
+}
+
+.orbit-book:active {
+  cursor: grabbing;
+}
+
+/* The search pill draws its own focus ring; the global one would double it. */
+.orbit-searchInput:focus-visible {
+  outline: none;
+}
+
+.orbit-book:focus-visible {
+  outline: none;
+}
+
+.orbit-book:focus-visible .orbit-cv {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.orbit-b3d {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.orbit-book .orbit-b3d * {
+  pointer-events: none;
+}
+
+.orbit-face {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin-left: calc(var(--bw) / -2);
+  margin-top: calc(var(--bh) / -2);
+  width: var(--bw);
+  height: var(--bh);
+  backface-visibility: hidden;
+}
+
+/* ---- front cover: hinged on its left edge, swings open ---- */
+.orbit-front {
+  transform: translateZ(calc(var(--d) / 2)) rotateY(calc(var(--open, 0) * -158deg));
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  border-radius: 2px 5px 5px 2px;
+  backface-visibility: visible;
+}
+
+.orbit-cv,
+.orbit-inside {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+
+.orbit-cv {
+  background-color: var(--cover);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+.orbit-cv[data-ink="dark"] {
+  color: #171717;
+}
+
+/* the hinge crease near the spine */
+.orbit-cv::before {
+  content: "";
+  position: absolute;
+  left: 3.2%;
+  top: 0;
+  bottom: 0;
+  width: 1.6%;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.2),
+    rgba(255, 255, 255, 0.14) 55%,
+    rgba(0, 0, 0, 0.08)
+  );
+}
+
+.orbit-sheen {
+  position: absolute;
+  inset: -30%;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.2) 50%,
+    transparent 62%
+  );
+  transform: translateX(var(--gx, 0%));
+  pointer-events: none;
+}
+
+.orbit-inside {
+  transform: rotateY(180deg);
+  background: var(--endpaper);
+  box-shadow: inset -10px 0 18px -12px rgba(0, 0, 0, 0.3);
+}
+
+/* ---- cover print ---- */
+.orbit-coverInner {
+  position: absolute;
+  inset: 0;
+  padding: calc(var(--bw) * 0.11) calc(var(--bw) * 0.09) calc(var(--bw) * 0.1)
+    calc(var(--bw) * 0.14);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.orbit-coverTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.orbit-kind {
+  font-size: calc(var(--bw) * 0.052);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.orbit-glyph {
+  width: calc(var(--bw) * 0.16);
+  height: calc(var(--bw) * 0.16);
+  opacity: 0.9;
+}
+
+.orbit-ttl {
+  font-size: calc(var(--bw) * 0.125);
+  line-height: 1.04;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* ---- first page (visible once the cover opens) ---- */
+.orbit-page1 {
+  transform: translateZ(calc(var(--d) / 2 - 1.5px));
+  background: #fbf8f1;
+  color: #141414;
+  box-shadow: inset 12px 0 16px -12px rgba(0, 0, 0, 0.28);
+  padding: calc(var(--bw) * 0.12) calc(var(--bw) * 0.09) calc(var(--bw) * 0.09)
+    calc(var(--bw) * 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--bw) * 0.035);
+  border-radius: 1px 4px 4px 1px;
+  overflow: hidden;
+}
+
+.orbit-pageKind {
+  font-size: calc(var(--bw) * 0.045);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #86827a;
+}
+
+.orbit-pageTitle {
+  font-size: calc(var(--bw) * 0.1);
+  line-height: 1.06;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.orbit-pageNote {
+  font-size: calc(var(--bw) * 0.052);
+  line-height: 1.45;
+  color: #4b4943;
+  overflow: hidden;
+}
+
+.orbit-pageFoot {
+  margin-top: auto;
+  font-size: calc(var(--bw) * 0.045);
+  color: #86827a;
+}
+
+/* ---- back, spine and page edges ---- */
+.orbit-back {
+  transform: rotateY(180deg) translateZ(calc(var(--d) / 2));
+  background: var(--spine);
+  border-radius: 5px 2px 2px 5px;
+}
+
+.orbit-spine {
+  width: var(--d);
+  margin-left: calc(var(--d) / -2);
+  transform: rotateY(-90deg) translateZ(calc(var(--bw) / 2));
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.2), transparent 45%, rgba(0, 0, 0, 0.2)),
+    var(--spine);
+}
+
+.orbit-fore {
+  width: var(--d);
+  margin-left: calc(var(--d) / -2);
+  transform: rotateY(90deg) translateZ(calc(var(--bw) / 2 - 1px));
+  background: repeating-linear-gradient(90deg, #fbf8f1 0 1px, #e2d9c6 1px 2px);
+}
+
+.orbit-top,
+.orbit-bottom {
+  height: var(--d);
+  margin-top: calc(var(--d) / -2);
+  background: repeating-linear-gradient(0deg, #fbf8f1 0 1px, #e2d9c6 1px 2px);
+}
+
+.orbit-top {
+  transform: rotateX(90deg) translateZ(calc(var(--bh) / 2 - 1px));
+}
+
+.orbit-bottom {
+  transform: rotateX(-90deg) translateZ(calc(var(--bh) / 2 - 1px));
+}
+
+/* ---- floor shadows, separate from the 3D books so they stay flat ---- */
+.orbit-shadow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--bw);
+  height: var(--bh);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.orbit-shadow::after {
+  content: "";
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  bottom: -3%;
+  height: 17%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(58, 44, 28, 0.36) 0%,
+    rgba(58, 44, 28, 0.16) 45%,
+    rgba(58, 44, 28, 0) 72%
+  );
+}
+
+[data-theme="dark"] .orbit-shadow::after {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.6) 0%,
+    rgba(0, 0, 0, 0.28) 45%,
+    rgba(0, 0, 0, 0) 72%
+  );
+}
+
+/* ---- the small book inside the headline ---- */
+.orbit-mini {
+  --bw: 0.62em;
+  --bh: calc(var(--bw) * 1.327);
+  --d: calc(var(--bw) * 0.16);
+  display: inline-block;
+  position: relative;
+  width: var(--bw);
+  height: var(--bh);
+  margin: 0 0.12em;
+  vertical-align: -0.08em;
+  perspective: 500px;
+  transform: rotate(-9deg);
+  transition: scale 0.35s var(--ease);
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+}
+
+.orbit-mini:hover {
+  scale: 1.12;
+}
+
+.orbit-mini:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.orbit-miniSpin {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.orbit-miniSpin[data-flip="true"] {
+  animation: flip 0.9s var(--ease);
+}
+
+@keyframes flip {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+/* ---- headline lines rise in from a mask ---- */
+.orbit-lineMask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.orbit-lineRise {
+  display: block;
+  animation: rise 0.9s var(--ease) both;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes bump2 {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.orbit-bump {
+  animation: bump 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.orbit-bump2 {
+  animation: bump2 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.orbit-panelItem {
+  opacity: 0;
+  animation: panelIn 0.6s var(--ease) forwards;
+  animation-delay: calc(var(--i, 0) * 70ms + 250ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-lineRise,
+  .orbit-panelItem,
+  .orbit-miniSpin[data-flip="true"],
+  .orbit-bump,
+  .orbit-bump2 {
+    animation: none;
+  }
+
+  .orbit-panelItem {
+    opacity: 1;
+  }
+
+  .orbit-mini {
+    transition: none;
+  }
+}
+
+/* ---- headline: pixel icons turning into letters ----
+   Nothing here changes the layout: letters sit in their final place and only fade and clip in;
+   the line's centring glide and the icons move by transform. */
+.orbit-line {
+  display: block;
+  text-align: center;
+  white-space: nowrap;
+  min-height: 1.02em;
+}
+
+.orbit-track {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  transition: transform 0.4s cubic-bezier(0.25, 0.75, 0.2, 1);
+  will-change: transform;
+}
+
+.orbit-ch {
+  opacity: 0;
+  clip-path: inset(-20% 100% -20% 0);
+  transition:
+    clip-path 0.3s var(--ease),
+    opacity 0.12s linear;
+}
+
+.orbit-ch[data-on="true"] {
+  opacity: 1;
+  clip-path: inset(-20% -40% -20% -10%);
+}
+
+.orbit-icon {
+  position: absolute;
+  left: 0;
+  top: 0.2em;
+  width: 0.6em;
+  height: 0.6em;
+  overflow: visible;
+  pointer-events: none;
+  transform: translate3d(var(--x, 0px), 0, 0);
+  transition: transform 0.4s cubic-bezier(0.25, 0.75, 0.2, 1);
+  will-change: transform;
+}
+
+.orbit-icon[data-intro="true"] {
+  animation: orbit-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(0.1s + var(--k, 0) * 70ms);
+}
+
+@keyframes orbit-pop {
+  from {
+    transform: translate3d(var(--x, 0px), 0, 0) scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: translate3d(var(--x, 0px), 0, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+/* the consumed icon squashes into an ink stroke and drops away where it stood */
+.orbit-icon[data-dying="true"] {
+  animation: orbit-ink 0.4s ease-in forwards;
+  transform-origin: 50% 85%;
+  transition: none;
+}
+
+@keyframes orbit-ink {
+  0% {
+    transform: translate3d(var(--x, 0px), 0, 0);
+    opacity: 1;
+    filter: none;
+  }
+  45% {
+    transform: translate3d(var(--x, 0px), 0, 0) scale(1.25, 0.16) rotate(-28deg);
+    opacity: 1;
+    filter: brightness(0);
+  }
+  100% {
+    transform: translate3d(var(--x, 0px), 0, 0) scale(1.1, 0.1) rotate(-90deg);
+    opacity: 0;
+    filter: brightness(0);
+  }
+}
+
+/* ---- the rest of the copy: words rise in, then the controls rise in ----
+   Driven by one attribute on the hero (data-copy="in"), so no component re-renders while the
+   headline is animating. Opacity and transform only: no blur, nothing that repaints. */
+.orbit-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 0.35em, 0);
+  /* get the layer ready now, while nothing else is happening */
+  will-change: opacity, transform;
+}
+
+[data-copy="in"] .orbit-word {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.5s var(--ease),
+    transform 0.6s var(--ease);
+  transition-delay: calc(var(--i, 0) * 26ms);
+}
+
+.orbit-rise {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  will-change: opacity, transform;
+}
+
+[data-copy="in"] .orbit-rise {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.6s var(--ease),
+    transform 0.6s var(--ease);
+  transition-delay: var(--d, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-ch {
+    opacity: 1;
+    clip-path: none;
+    transition: none;
+  }
+
+  .orbit-track {
+    transition: none;
+    transform: none !important;
+  }
+
+  .orbit-icon {
+    display: none;
+  }
+
+  .orbit-word,
+  .orbit-rise {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+}

@@ -188,3 +188,22 @@ The full review, findings and checklist are in `docs/security.md`. Code changes:
 **Admin page** (`/admin`, migration `0010_admin.sql`). Access: a verified Google email listed in `ADMIN_EMAILS`. It shows platform totals and every workspace (owner email, plan, assistants, sources, answers this month, AI cost) and lets an admin set a workspace's plan, which replaces the SQL snippet in the plans section above. The cross-tenant SQL functions are service-role only.
 
 **Run book.** Run `0009_security_hardening.sql` and `0010_admin.sql`, then `supabase/tests/rls_hardening.sql` and `rls_admin.sql`. Re-run `rls.sql` (it was updated for the revoked privileges). Add `ADMIN_EMAILS=you@example.com` to `.env.local` and restart.
+
+## Landing hero: the knowledge orbit
+
+`components/marketing/orbit/`. The landing page opens with twelve CSS-3D hardcover "books", one per sample knowledge source of an invented bakery (pages, PDFs, FAQs, notes). They orbit the headline, tilt with the cursor, can be dragged and thrown, open into a detail view, filter by search and type, and rearrange into a grid. Visitors can add sources to "My assistant". It is a demonstration of the product's idea, and the page below it is unchanged.
+
+- `engine.ts`: pure maths with no DOM (springs, an evenly spaced rounded-rectangle ring, the target pose of every book for each layout). Covered by `tests/orbit-engine.test.ts`.
+- `items.ts`: the sample data. `book-faces.tsx` and `orbit.css`: the book, drawn in CSS with no images. `orbit-hero.tsx`: the client component with the animation loop.
+- Styling is a plain `orbit.css` with `orbit-` prefixed names (`styles.ts` maps them), because the project's Turbopack rule for `*.css` does not support CSS Modules.
+
+**Behaviour that matters.**
+
+- The copy sits above the books and books crossing the top or bottom middle rise or sink out of view, so the headline and buttons are never covered. In the grid layout the secondary copy folds away.
+- There is one navigation bar (the site header). Search is part of the copy; the Orbit/Grid switch sits alone in a bottom corner. An earlier "My assistant" shelf, type filter chips and a sources counter were removed to keep the hero clean.
+- The orbit keeps books out of the copy block: its size is measured from the page and passed to the layout (`avoid`), which slides any book outline out of that rectangle. Tests rotate the ring through a full turn and check there is never an overlap. Phones skip this (books hug the edges, copy is drawn above).
+- Headline animation (`assemble-headline.tsx`, from the Tidewell scroll-story brief): seven pixel icons pop in, then the letters wipe in one by one while the icons are consumed from the left, each squashing into an ink stroke. Letters and icons are one centred group, so the line glides as it grows. The subline then fades in word by word, and the search and buttons rise in. Reduced motion, and no-JavaScript visitors, see the finished text at once.
+- Scrolling is never hijacked. Vertical swipes on empty space scroll the page; only a book captures touch. Dragging empty space turns the ring.
+- Reduced motion: no drift, bobbing, cursor tilt or intro; layouts jump rather than spring. The loop pauses when the hero is off screen or the tab is hidden.
+- Accessibility: every book is a real button (Enter opens it), the detail view moves focus to its close button, Escape and the arrow keys work, and the search is a labelled combobox.
+- Limits: the hero is a demonstration with fixed sample data. It does not call the backend.

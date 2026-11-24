@@ -26,7 +26,7 @@ const ITEMS = [
 /** A quiet row under the hero that says what the product promises, before the details. */
 export function TrustStrip() {
   return (
-    <section aria-label="What you get" className="mx-auto w-full max-w-5xl px-4 sm:px-6">
+    <section aria-label="What you get" className="mx-auto w-full max-w-6xl px-4 sm:px-6">
       <ul className="border-border bg-surface grid divide-y overflow-hidden rounded-[18px] border sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
         {ITEMS.map(({ icon: Icon, title, body }) => (
           <li

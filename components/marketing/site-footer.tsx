@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 export function SiteFooter({ className }: { className?: string }) {
   return (
     <footer className={cn("border-border mt-24 border-t", className)}>
-      <div className="mx-auto grid w-full max-w-5xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr]">
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr]">
         <div>
           <Logo />
           <p className="mt-4 max-w-xs text-xl leading-snug font-medium tracking-tight">
@@ -47,7 +47,7 @@ export function SiteFooter({ className }: { className?: string }) {
           </ul>
         </nav>
       </div>
-      <p className="text-muted-foreground mx-auto w-full max-w-5xl px-4 pb-8 text-xs sm:px-6">
+      <p className="text-muted-foreground mx-auto w-full max-w-6xl px-4 pb-8 text-xs sm:px-6">
         © {productConfig.name}
       </p>
     </footer>

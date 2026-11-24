@@ -122,6 +122,8 @@ docs/                architecture, pricing, chat evaluation, local setup
 ## Documentation
 
 - [docs/local-setup.md](docs/local-setup.md): run it on your machine, step by step
+- [docs/deploy.md](docs/deploy.md): put it on Vercel and connect Supabase, Google and Inngest
+- [docs/seo.md](docs/seo.md): search and sharing setup
 - [docs/architecture.md](docs/architecture.md): how each part is built and why, with known limitations
 - [docs/pricing.md](docs/pricing.md): proposed plans and unit economics (USD)
 - [docs/chat-evaluation.md](docs/chat-evaluation.md): how to check answer quality before launch

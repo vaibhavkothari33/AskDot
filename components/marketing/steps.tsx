@@ -1,4 +1,4 @@
-import { ArrowRight, Code, FilePlus2, MessagesSquare } from "lucide-react";
+import { Code, FilePlus2, MessagesSquare } from "lucide-react";
 
 const STEPS = [
   {
@@ -18,33 +18,29 @@ const STEPS = [
   },
 ];
 
-/** Three numbered cards with a small arrow joining them on wide screens. */
+/** Three big cards, numbered. */
 export function Steps() {
   return (
-    <ol className="mt-14 grid gap-4 md:grid-cols-3 md:gap-8">
+    <ol className="mt-10 grid grid-cols-1 gap-4 sm:mt-14 md:grid-cols-3">
       {STEPS.map(({ icon: Icon, title, body }, i) => (
         <li
           key={title}
-          className="border-border bg-surface hover:border-foreground/25 relative rounded-[18px] border p-6 transition-colors"
+          className="flex min-h-[300px] flex-col rounded-[28px] bg-[color-mix(in_srgb,var(--foreground)_5%,var(--background))] p-6 sm:rounded-[36px] sm:p-9"
         >
-          <div className="flex items-center justify-between">
-            <span className="bg-surface-muted flex size-10 items-center justify-center rounded-xl">
+          <div className="flex items-start justify-between">
+            <span className="bg-surface flex size-12 items-center justify-center rounded-2xl">
               <Icon className="size-5" aria-hidden />
             </span>
-            <span className="text-muted-foreground text-sm tabular-nums">
+            <span className="text-muted-foreground font-mono text-sm tabular-nums">
               <span className="sr-only">Step </span>0{i + 1}
             </span>
           </div>
-          <h3 className="mt-6 text-lg font-semibold tracking-tight">{title}</h3>
-          <p className="text-muted-foreground mt-2 text-sm leading-relaxed">{body}</p>
-          {i < STEPS.length - 1 && (
-            <span
-              aria-hidden
-              className="border-border bg-background text-muted-foreground absolute top-1/2 -right-[22px] z-10 hidden size-7 -translate-y-1/2 items-center justify-center rounded-full border md:flex"
-            >
-              <ArrowRight className="size-3.5" />
-            </span>
-          )}
+          <h3 className="mt-auto pt-10 text-2xl leading-tight font-semibold tracking-[-0.03em] sm:text-[28px]">
+            {title}
+          </h3>
+          <p className="text-foreground/65 mt-3 text-base leading-snug text-pretty sm:text-lg">
+            {body}
+          </p>
         </li>
       ))}
     </ol>

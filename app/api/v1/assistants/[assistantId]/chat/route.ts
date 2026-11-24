@@ -8,6 +8,9 @@ import { uuidSchema } from "@/lib/validation/assistants";
 import { chatRequestSchema } from "@/lib/validation/chat";
 import { defaultChatDeps, prepareChat, runChat } from "@/server/services/chat";
 
+/** Answers stream for up to ~45 seconds, so the host must not stop the function earlier. */
+export const maxDuration = 60;
+
 type Params = { assistantId: string };
 
 /**

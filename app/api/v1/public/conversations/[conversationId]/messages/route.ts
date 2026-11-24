@@ -19,6 +19,9 @@ import {
 } from "@/server/services/public-widget";
 import type { ChatEvent } from "@/lib/chat-events";
 
+/** Answers stream for up to ~45 seconds, so the host must not stop the function earlier. */
+export const maxDuration = 60;
+
 type Params = { conversationId: string };
 
 /**

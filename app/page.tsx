@@ -4,11 +4,23 @@ import { Crowd } from "@/components/marketing/crowd";
 import { OrbitHero } from "@/components/marketing/orbit/orbit-hero";
 import { FAQ_ITEMS, Faq } from "@/components/marketing/faq";
 import {
-  BeforeAfter,
-  CustomiseAndConversations,
-  FallbackDemo,
-  SourceStrip,
-} from "@/components/marketing/mocks";
+  BentoCard,
+  BentoGrid,
+  BentoWide,
+  SplitHeading,
+} from "@/components/marketing/bento";
+import {
+  AnswerMock,
+  BrandMock,
+  ConversationsMock,
+  FallbackAnswerMock,
+  FallbackEditorMock,
+  FilesMock,
+  InboxMock,
+  StatusMock,
+  WebsiteMock,
+  WrittenMock,
+} from "@/components/marketing/feature-mocks";
 import { Reveal } from "@/components/motion/reveal";
 import { SectionHeading } from "@/components/marketing/section-heading";
 import { SiteFooter } from "@/components/marketing/site-footer";
@@ -21,7 +33,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { productConfig } from "@/lib/config";
 import { SEO, jsonLdScript, landingJsonLd } from "@/lib/seo";
 
-const section = "mx-auto mt-24 w-full max-w-5xl px-4 sm:mt-32 sm:px-6";
+const section = "mx-auto mt-28 w-full max-w-6xl px-4 sm:mt-40 sm:px-6";
 
 export const metadata: Metadata = {
   title: { absolute: SEO.title },
@@ -47,7 +59,7 @@ export default function Home() {
 
         <section
           id="preview"
-          className="mx-auto mt-16 w-full max-w-5xl px-4 sm:mt-24 sm:px-6"
+          className="mx-auto mt-16 w-full max-w-6xl px-4 sm:mt-24 sm:px-6"
         >
           <Reveal delay={200}>
             <div className="hero-settle bg-dots border-border rounded-[22px] border p-3 sm:p-5">
@@ -59,93 +71,161 @@ export default function Home() {
         {/* Problem */}
         <section className={section}>
           <Reveal>
-            <SectionHeading
+            <SplitHeading
               eyebrow="01 · The problem"
-              title="Tired of answering the same questions?"
-              subtitle="Let your website do it."
+              title="Stop answering"
+              muted="the same questions."
               body="Opening hours, delivery, bookings, returns. Customers ask the same things every day, and someone on your team answers them one by one."
             />
           </Reveal>
-          <Reveal delay={120} className="mt-12">
-            <BeforeAfter />
-          </Reveal>
+          <BentoGrid>
+            <Reveal>
+              <BentoCard
+                title="Your inbox today"
+                body="The same questions, again and again, waiting for someone to reply."
+              >
+                <InboxMock />
+              </BentoCard>
+            </Reveal>
+            <Reveal delay={100}>
+              <BentoCard
+                title="Your website answers instead"
+                body="Visitors get an instant answer from your own content, and see the page it came from."
+              >
+                <AnswerMock />
+              </BentoCard>
+            </Reveal>
+          </BentoGrid>
         </section>
 
         {/* Knowledge */}
         <section className={section}>
           <Reveal>
-            <SectionHeading
+            <SplitHeading
               eyebrow="02 · Knowledge"
-              title="Teach it from what you already have."
-              subtitle="No training. No prompts."
+              title="Teach it what"
+              muted="you already know."
               body="Add your pages and documents. The assistant works out the rest, and you stay in control of what it knows."
             />
           </Reveal>
-          <Reveal delay={120} className="mt-12">
-            <SourceStrip />
-          </Reveal>
+          <BentoGrid>
+            <Reveal>
+              <BentoCard
+                title="Your website"
+                body="Paste a page address. The assistant reads the text on it."
+              >
+                <WebsiteMock />
+              </BentoCard>
+            </Reveal>
+            <Reveal delay={100}>
+              <BentoCard
+                title="PDF and text files"
+                body="Upload menus, manuals and policies you already have."
+              >
+                <FilesMock />
+              </BentoCard>
+            </Reveal>
+            <Reveal>
+              <BentoCard
+                title="Written answers"
+                body="Add FAQs and facts in your own words, one at a time."
+              >
+                <WrittenMock />
+              </BentoCard>
+            </Reveal>
+            <Reveal delay={100}>
+              <BentoCard
+                title="Clear status"
+                body="Every source shows Pending, Processing, Completed or Failed, with a retry."
+              >
+                <StatusMock />
+              </BentoCard>
+            </Reveal>
+          </BentoGrid>
         </section>
 
         {/* Honesty */}
         <section className={section}>
           <Reveal>
-            <SectionHeading
+            <SplitHeading
               eyebrow="03 · Trust"
               title="Honest answers."
-              subtitle="Even when it doesn't know."
+              muted="Even when unsure."
               body="If your content doesn't cover a question, the assistant says so and shows your fallback message, such as your phone number. It doesn't guess."
             />
           </Reveal>
-          <Reveal delay={120} className="mt-12">
-            <FallbackDemo />
-          </Reveal>
+          <BentoGrid>
+            <Reveal>
+              <BentoCard
+                title="When it doesn't know"
+                body="It says so, instead of making something up."
+              >
+                <FallbackAnswerMock />
+              </BentoCard>
+            </Reveal>
+            <Reveal delay={100}>
+              <BentoCard
+                title="You write the fallback"
+                body="A phone number, an email, a booking link. Your words, shown every time."
+              >
+                <FallbackEditorMock />
+              </BentoCard>
+            </Reveal>
+          </BentoGrid>
         </section>
 
         {/* Brand + conversations */}
         <section className={section}>
           <Reveal>
-            <SectionHeading
+            <SplitHeading
               eyebrow="04 · Your widget"
-              title="Looks like your brand."
-              subtitle="Shows you what customers ask."
+              title="Looks like"
+              muted="your brand."
               body="Set the colour, welcome message and position. Then read real conversations to see what your site is missing."
             />
           </Reveal>
-          <Reveal delay={120} className="mt-12">
-            <CustomiseAndConversations />
-          </Reveal>
+          <BentoGrid>
+            <Reveal>
+              <BentoCard
+                title="Make it match your brand"
+                body="Pick a colour, write a welcome message and choose where it sits."
+              >
+                <BrandMock />
+              </BentoCard>
+            </Reveal>
+            <Reveal delay={100}>
+              <BentoCard
+                title="See what customers ask"
+                body="Read real conversations and find out what your site is missing."
+              >
+                <ConversationsMock />
+              </BentoCard>
+            </Reveal>
+          </BentoGrid>
         </section>
 
         {/* How it works + install */}
         <section id="how-it-works" className={section}>
           <Reveal>
-            <SectionHeading
+            <SplitHeading
               eyebrow="05 · Set up"
               title="Live on your site"
-              subtitle="in three steps."
+              muted="in three steps."
+              body="Add your content, test it, and paste one snippet. That is the whole setup."
             />
           </Reveal>
           <Steps />
         </section>
 
-        <section
-          id="install"
-          className="mx-auto mt-16 w-full max-w-5xl px-4 sm:mt-20 sm:px-6"
-        >
-          <div className="bg-dots border-border rounded-[22px] border p-3 sm:p-5">
-            <div className="border-border bg-surface grid gap-8 rounded-xl border p-6 sm:p-10 md:grid-cols-[1fr_1.2fr] md:items-center">
-              <div>
-                <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                  One snippet
-                </h2>
-                <p className="text-muted-foreground mt-3 text-sm sm:text-base">
-                  Works on any website. No framework needed, and it never touches your
-                  page&rsquo;s styles.
-                </p>
-              </div>
+        <section id="install" className="mx-auto mt-4 w-full max-w-6xl px-4 sm:px-6">
+          <Reveal>
+            <BentoWide
+              title="One snippet"
+              body="Works on any website. No framework needed, and it never touches your page's styles."
+            >
               <SnippetWindow />
-            </div>
-          </div>
+            </BentoWide>
+          </Reveal>
         </section>
 
         {/* FAQ */}

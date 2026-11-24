@@ -28,8 +28,22 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // APIs and the signed-in app are never for search engines, even if something links to them
+      ...[
+        "/api/:path*",
+        "/auth/:path*",
+        "/dashboard/:path*",
+        "/admin/:path*",
+        "/onboarding/:path*",
+      ].map((source) => ({
+        source,
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      })),
+    ];
   },
   experimental: {
     agentFeedback: true,

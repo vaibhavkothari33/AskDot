@@ -1,6 +1,6 @@
 import { ChevronDown } from "lucide-react";
 
-const ITEMS = [
+export const FAQ_ITEMS = [
   {
     q: "Do I need to know anything about AI?",
     a: "No. You add your content, test the assistant, and paste one snippet. The technical parts are handled for you.",
@@ -31,7 +31,7 @@ const ITEMS = [
 export function Faq() {
   return (
     <div className="border-border divide-border mx-auto max-w-2xl divide-y border-y">
-      {ITEMS.map((i) => (
+      {FAQ_ITEMS.map((i) => (
         <details key={i.q} className="group py-1">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md py-4 text-left text-base font-medium [&::-webkit-details-marker]:hidden">
             {i.q}

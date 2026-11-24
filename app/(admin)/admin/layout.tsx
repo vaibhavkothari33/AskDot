@@ -3,11 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PRIVATE_ROBOTS } from "@/lib/seo";
 
 // Internal area: keep it out of search results.
 export const metadata: Metadata = {
   title: "Admin",
-  robots: { index: false, follow: false },
+  robots: PRIVATE_ROBOTS,
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

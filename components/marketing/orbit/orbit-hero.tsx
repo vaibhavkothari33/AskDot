@@ -714,7 +714,6 @@ export function OrbitHero({ productName }: Props) {
         >
           <Badge className="bg-surface pointer-events-auto">Early access</Badge>
           <AssembleHeadline
-            onProgress={() => heroRef.current?.setAttribute("data-copy", "in")}
             mini={
               <MiniBook
                 onShuffle={() => {
@@ -727,22 +726,17 @@ export function OrbitHero({ productName }: Props) {
 
           <Collapse hidden={mode === "grid"}>
             <p className="text-muted-foreground mt-5 max-w-md text-sm text-pretty sm:text-base">
-              <RevealWords
-                text={`${productName} reads your pages, PDFs and FAQs, then answers your customers on your site and shows where each answer came from.`}
-              />
+              {productName} reads your pages, PDFs and FAQs, then answers your customers
+              on your site and shows where each answer came from.
             </p>
 
             {/* try it: search the sample sources */}
             <div
-              className={cn(
-                styles.rise,
-                "pointer-events-auto relative mt-5 w-full max-w-[360px]",
-              )}
-              style={{ "--d": "250ms" } as CSSProperties}
+              className="pointer-events-auto relative mt-5 w-full max-w-[360px]"
               data-menu
               data-ui
             >
-              <div className="border-border bg-surface focus-within:ring-ring flex h-11 items-center gap-2 rounded-full border px-4 focus-within:ring-2">
+              <label className="border-border bg-surface focus-within:ring-ring flex h-11 cursor-text items-center gap-2 rounded-full border px-4 focus-within:ring-2">
                 <Search className="text-muted-foreground size-4 shrink-0" aria-hidden />
                 <input
                   ref={searchRef}
@@ -768,10 +762,10 @@ export function OrbitHero({ productName }: Props) {
                     "placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm",
                   )}
                 />
-                <kbd className="border-border text-muted-foreground hidden rounded border px-1.5 text-[11px] sm:block">
+                <kbd className="border-border text-muted-foreground hidden rounded border px-1.5 text-xs sm:block">
                   /
                 </kbd>
-              </div>
+              </label>
               {searchOpen && query.trim() && (
                 <ul
                   id={listId}
@@ -824,13 +818,7 @@ export function OrbitHero({ productName }: Props) {
             </div>
           </Collapse>
 
-          <div
-            className={cn(
-              styles.rise,
-              "pointer-events-auto mt-6 flex flex-wrap justify-center gap-3",
-            )}
-            style={{ "--d": "420ms" } as CSSProperties}
-          >
+          <div className="pointer-events-auto mt-6 flex flex-wrap justify-center gap-3">
             <Link href="/login" className={buttonVariants()}>
               Get started with Google
               <ArrowRight className="size-4" aria-hidden />
@@ -860,7 +848,7 @@ export function OrbitHero({ productName }: Props) {
               aria-pressed={mode === m}
               onClick={() => toggleMode(m)}
               className={cn(
-                "h-8 rounded-full px-4 text-[13px] font-medium capitalize transition-colors",
+                "h-9 rounded-full px-4 text-[13px] font-medium capitalize transition-colors",
                 mode === m ? "bg-foreground text-background" : "text-muted-foreground",
               )}
             >
@@ -1097,22 +1085,5 @@ function Collapse({ hidden, children }: { hidden: boolean; children: React.React
         {children}
       </div>
     </div>
-  );
-}
-
-/** The subline fades in word by word: each rises a little and un-blurs. */
-function RevealWords({ text }: { text: string }) {
-  const words = text.split(" ");
-  return (
-    <>
-      {words.map((w, i) => (
-        <span key={i}>
-          <span className={styles.word} style={{ "--i": i } as CSSProperties}>
-            {w}
-          </span>
-          {i < words.length - 1 ? " " : null}
-        </span>
-      ))}
-    </>
   );
 }

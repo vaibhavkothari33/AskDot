@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { productConfig } from "@/lib/config";
+import { SEO, siteUrl } from "@/lib/seo";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,11 +15,37 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  // every relative URL below (canonical, social image) is resolved against this
+  metadataBase: new URL(siteUrl()),
+  applicationName: productConfig.name,
   title: {
-    default: `${productConfig.name} — AI assistant for your website`,
+    default: SEO.title,
     template: `%s · ${productConfig.name}`,
   },
-  description: productConfig.description,
+  description: SEO.description,
+  openGraph: {
+    type: "website",
+    siteName: productConfig.name,
+    title: SEO.title,
+    description: SEO.description,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SEO.title,
+    description: SEO.description,
+  },
+  formatDetection: { telephone: false, email: false, address: false },
+};
+
+/** Phones: real device width, and a browser bar that matches the page in both themes. */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f4f0" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f0f0e" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

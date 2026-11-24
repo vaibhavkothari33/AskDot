@@ -18,19 +18,19 @@ export function SiteFooter({ className }: { className?: string }) {
         </div>
         <nav aria-label="Product" className="text-sm">
           <p className="text-muted-foreground mb-3">Product</p>
-          <ul className="space-y-2">
+          <ul className="-my-1">
             <li>
-              <a href="#preview" className="hover:underline">
+              <a href="#preview" className="inline-block py-2 hover:underline">
                 Preview
               </a>
             </li>
             <li>
-              <a href="#how-it-works" className="hover:underline">
+              <a href="#how-it-works" className="inline-block py-2 hover:underline">
                 How it works
               </a>
             </li>
             <li>
-              <a href="#install" className="hover:underline">
+              <a href="#install" className="inline-block py-2 hover:underline">
                 Install
               </a>
             </li>
@@ -38,9 +38,9 @@ export function SiteFooter({ className }: { className?: string }) {
         </nav>
         <nav aria-label="Account" className="text-sm">
           <p className="text-muted-foreground mb-3">Account</p>
-          <ul className="space-y-2">
+          <ul className="-my-1">
             <li>
-              <Link href="/login" className="hover:underline">
+              <Link href="/login" className="inline-block py-2 hover:underline">
                 Sign in
               </Link>
             </li>

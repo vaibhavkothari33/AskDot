@@ -7,8 +7,6 @@ export const styles = {
   track: "orbit-track",
   icon: "orbit-icon",
   line: "orbit-line",
-  word: "orbit-word",
-  rise: "orbit-rise",
   searchInput: "orbit-searchInput",
   b3d: "orbit-b3d",
   back: "orbit-back",

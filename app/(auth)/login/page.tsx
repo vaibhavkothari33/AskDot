@@ -4,7 +4,10 @@ import { AuthSplit } from "@/components/auth/auth-split";
 import { GoogleButton } from "@/components/auth/google-button";
 import { Reveal } from "@/components/motion/reveal";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = {
+  title: "Sign in",
+  robots: { index: false, follow: true },
+};
 
 async function LoginError({
   searchParams,

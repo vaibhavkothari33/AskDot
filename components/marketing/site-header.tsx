@@ -33,7 +33,7 @@ export function SiteHeader() {
           <ThemeToggle />
           <Link
             href="/login"
-            className="text-muted-foreground hover:text-foreground hidden px-3 text-sm sm:inline"
+            className="text-muted-foreground hover:text-foreground hidden min-h-10 items-center px-3 text-sm sm:inline-flex"
           >
             Sign in
           </Link>

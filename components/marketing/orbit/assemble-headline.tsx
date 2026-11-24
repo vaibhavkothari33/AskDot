@@ -225,22 +225,16 @@ interface Metrics {
 interface Props {
   /** Rendered in place of the little book token. */
   mini: ReactNode;
-  /** Called once, when the headline is about 70% assembled, so the rest of the copy can follow. */
-  onProgress?: () => void;
 }
 
-export function AssembleHeadline({ mini, onProgress }: Props) {
-  const h1Ref = useRef<HTMLHeadingElement>(null);
+export function AssembleHeadline({ mini }: Props) {
+  const h1Ref = useRef<HTMLDivElement>(null);
   const tokenEls = useRef<(HTMLSpanElement | null)[]>([]);
   const trackEls = useRef<(HTMLSpanElement | null)[]>([]);
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [revealed, setRevealed] = useState(0);
   /** True a moment after the last letter, once the last icon has finished squashing away. */
   const [settled, setSettled] = useState(false);
-  const progress = useRef(onProgress);
-  useEffect(() => {
-    progress.current = onProgress;
-  }, [onProgress]);
 
   // measure the final layout (and again if the width or the font changes)
   useEffect(() => {
@@ -289,7 +283,6 @@ export function AssembleHeadline({ mini, onProgress }: Props) {
     let prev = performance.now();
     let raf = 0;
     let last = -1;
-    let fired = false;
     let settle: ReturnType<typeof setTimeout> | undefined;
     const tick = (now: number) => {
       clock += Math.min((now - prev) / 1000, 0.04);
@@ -300,10 +293,6 @@ export function AssembleHeadline({ mini, onProgress }: Props) {
       if (r !== last) {
         last = r;
         setRevealed(r);
-      }
-      if (!fired && r >= TOTAL * 0.7) {
-        fired = true;
-        progress.current?.();
       }
       if (r < TOTAL) raf = requestAnimationFrame(tick);
       else if (!settle) settle = setTimeout(() => setSettled(true), 700);
@@ -334,13 +323,15 @@ export function AssembleHeadline({ mini, onProgress }: Props) {
   const activeLine = done ? -1 : lineOf(revealed);
 
   return (
-    <h1
+    <div
       ref={h1Ref}
       className="mt-5 text-[clamp(30px,8.4vw,42px)] leading-[1.02] font-semibold tracking-[-0.045em] md:text-[clamp(40px,4.4vw,72px)]"
     >
-      <span className="sr-only">{HEADLINE_TEXT}</span>
+      {/* The real heading: plain text for search engines and screen readers. The animated copy
+          below is decoration only, so the heading is never split into single letters. */}
+      <h1 className="sr-only">{HEADLINE_TEXT}</h1>
       <noscript>
-        <style>{`.${styles.ch}{opacity:1!important;clip-path:none!important}.${styles.icon}{display:none!important}.${styles.word},.${styles.rise}{opacity:1!important;transform:none!important;filter:none!important}`}</style>
+        <style>{`.${styles.ch}{opacity:1!important;clip-path:none!important}.${styles.icon}{display:none!important}`}</style>
       </noscript>
       <span aria-hidden="true" className="block">
         {HEADLINE_LINES.map((l, li) => {
@@ -425,6 +416,6 @@ export function AssembleHeadline({ mini, onProgress }: Props) {
           );
         })}
       </span>
-    </h1>
+    </div>
   );
 }

@@ -37,7 +37,7 @@ export function SnippetWindow() {
         <button
           type="button"
           onClick={copy}
-          className="flex h-7 items-center gap-1.5 rounded-md border border-white/15 px-2.5 text-xs font-medium text-white/80 transition-colors hover:bg-white/10"
+          className="flex h-9 items-center gap-1.5 rounded-md border border-white/15 px-2.5 text-xs font-medium text-white/80 transition-colors hover:bg-white/10"
         >
           {copied ? (
             <Check className="size-3.5 text-[#7ddbae]" aria-hidden />

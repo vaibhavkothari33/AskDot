@@ -1,7 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Crowd } from "@/components/marketing/crowd";
 import { OrbitHero } from "@/components/marketing/orbit/orbit-hero";
-import { Faq } from "@/components/marketing/faq";
+import { FAQ_ITEMS, Faq } from "@/components/marketing/faq";
 import {
   BeforeAfter,
   CustomiseAndConversations,
@@ -18,12 +19,22 @@ import { TrustStrip } from "@/components/marketing/trust-strip";
 import { WidgetPreview } from "@/components/marketing/widget-preview";
 import { buttonVariants } from "@/components/ui/button";
 import { productConfig } from "@/lib/config";
+import { SEO, jsonLdScript, landingJsonLd } from "@/lib/seo";
 
 const section = "mx-auto mt-24 w-full max-w-5xl px-4 sm:mt-32 sm:px-6";
 
+export const metadata: Metadata = {
+  title: { absolute: SEO.title },
+  description: SEO.description,
+  alternates: { canonical: "/" },
+  openGraph: { title: SEO.title, description: SEO.description, url: "/" },
+};
+
 export default function Home() {
+  const jsonLd = jsonLdScript(landingJsonLd(FAQ_ITEMS.map(({ q, a }) => ({ q, a }))));
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <SiteHeader />
       <main>
         <OrbitHero productName={productConfig.name} />

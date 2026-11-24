@@ -319,6 +319,13 @@
   color: inherit;
 }
 
+/* a larger area to tap, around a small book */
+.orbit-mini::after {
+  content: "";
+  position: absolute;
+  inset: -12px -10px;
+}
+
 .orbit-mini:hover {
   scale: 1.12;
 }
@@ -522,41 +529,6 @@
   }
 }
 
-/* ---- the rest of the copy: words rise in, then the controls rise in ----
-   Driven by one attribute on the hero (data-copy="in"), so no component re-renders while the
-   headline is animating. Opacity and transform only: no blur, nothing that repaints. */
-.orbit-word {
-  display: inline-block;
-  opacity: 0;
-  transform: translate3d(0, 0.35em, 0);
-  /* get the layer ready now, while nothing else is happening */
-  will-change: opacity, transform;
-}
-
-[data-copy="in"] .orbit-word {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.5s var(--ease),
-    transform 0.6s var(--ease);
-  transition-delay: calc(var(--i, 0) * 26ms);
-}
-
-.orbit-rise {
-  opacity: 0;
-  transform: translate3d(0, 10px, 0);
-  will-change: opacity, transform;
-}
-
-[data-copy="in"] .orbit-rise {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.6s var(--ease),
-    transform 0.6s var(--ease);
-  transition-delay: var(--d, 0ms);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .orbit-ch {
     opacity: 1;
@@ -571,13 +543,5 @@
 
   .orbit-icon {
     display: none;
-  }
-
-  .orbit-word,
-  .orbit-rise {
-    opacity: 1;
-    transform: none;
-    filter: none;
-    transition: none;
   }
 }

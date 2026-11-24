@@ -1,8 +1,12 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { Logo } from "@/components/brand/logo";
 import { DashboardShell } from "@/components/dashboard/shell";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireWorkspaceContext } from "@/lib/auth/session";
+import { PRIVATE_ROBOTS } from "@/lib/seo";
+
+export const metadata: Metadata = { robots: PRIVATE_ROBOTS };
 
 async function Gate({ children }: { children: React.ReactNode }) {
   const { user, workspace } = await requireWorkspaceContext();

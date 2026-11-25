@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Plus } from "lucide-react";
+import { PortfolioLink } from "@/components/assistant/portfolio-link";
 import { AssistantList } from "@/components/assistant/assistant-list";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { buttonVariants } from "@/components/ui/button";
@@ -40,6 +41,8 @@ export default async function AssistantsPage() {
       />
 
       {plan && <AllowanceBanner state={plan} />}
+
+      <PortfolioLink className="mb-6" />
 
       {total === 0 ? (
         <EmptyState

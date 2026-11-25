@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
+import { PortfolioLink } from "@/components/assistant/portfolio-link";
 import { AuthSplit } from "@/components/auth/auth-split";
 import { Reveal } from "@/components/motion/reveal";
 import { FirstAssistantForm } from "@/components/onboarding/first-assistant-form";
@@ -32,6 +33,7 @@ async function Gate() {
         </p>
       </Reveal>
       <Reveal delay={120} className="mt-8">
+        <PortfolioLink className="mb-6" />
         <FirstAssistantForm defaultName={`${ctx.workspace.name} assistant`} />
       </Reveal>
     </>

@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { AssistantTabs } from "@/components/assistant/assistant-tabs";
-import { StatusBadge } from "@/components/assistant/status-badge";
-import { PageHeader } from "@/components/dashboard/page-header";
+import { AssistantHeader } from "@/components/assistant/assistant-header";
 import { AddSource } from "@/components/knowledge/add-source";
 import { AutoRefresh } from "@/components/knowledge/auto-refresh";
 import { SourceList } from "@/components/knowledge/source-list";
@@ -37,14 +36,8 @@ export default async function KnowledgePage(
 
   return (
     <>
-      <PageHeader
-        back={{ href: "/dashboard/assistants", label: "Assistants" }}
-        title={
-          <>
-            <span className="truncate">{assistant.name}</span>
-            <StatusBadge status={assistant.status} />
-          </>
-        }
+      <AssistantHeader
+        assistant={assistant}
         description="Add what this assistant should know. It only answers from what you add here."
       />
       <AssistantTabs assistantId={assistantId} />

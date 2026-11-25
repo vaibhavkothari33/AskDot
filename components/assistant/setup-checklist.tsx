@@ -1,14 +1,16 @@
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { AssistantStatus } from "@/types/assistant";
 
 interface Step {
   title: string;
   note: string;
-  state: "done" | "todo" | "soon";
+  done: boolean;
   href?: string;
+  action: string;
 }
 
 interface Props {
@@ -21,7 +23,7 @@ interface Props {
   domains: number;
 }
 
-/** The road to a live assistant. */
+/** The road to a live assistant, with the next thing to do made obvious. */
 export function SetupChecklist({
   assistantId,
   status,
@@ -29,7 +31,7 @@ export function SetupChecklist({
   conversations,
   domains,
 }: Props) {
-  const knowledgeHref = `/dashboard/assistants/${assistantId}/knowledge`;
+  const base = `/dashboard/assistants/${assistantId}`;
   const knowledgeNote =
     knowledge.completed > 0
       ? `${knowledge.completed} ${knowledge.completed === 1 ? "source" : "sources"} ready`
@@ -40,12 +42,13 @@ export function SetupChecklist({
           : "Add your first source";
 
   const steps: Step[] = [
-    { title: "Create assistant", note: "Done", state: "done" },
+    { title: "Create assistant", note: "Done", done: true, action: "" },
     {
       title: "Add knowledge",
       note: knowledgeNote,
-      state: knowledge.completed > 0 ? "done" : "todo",
-      href: knowledgeHref,
+      done: knowledge.completed > 0,
+      href: `${base}/knowledge`,
+      action: "Add knowledge",
     },
     {
       title: "Test in preview",
@@ -55,8 +58,9 @@ export function SetupChecklist({
           : knowledge.completed > 0
             ? "Ask it a question"
             : "Add knowledge first",
-      state: conversations > 0 ? "done" : "todo",
-      href: `/dashboard/assistants/${assistantId}/preview`,
+      done: conversations > 0,
+      href: `${base}/preview`,
+      action: "Open preview",
     },
     {
       title: "Install on your site",
@@ -66,22 +70,44 @@ export function SetupChecklist({
           : status !== "published"
             ? "Publish the assistant first"
             : "Add your website",
-      state: status === "published" && domains > 0 ? "done" : "todo",
-      href: `/dashboard/assistants/${assistantId}/install`,
+      done: status === "published" && domains > 0,
+      href: `${base}/install`,
+      action: "Install",
     },
   ];
-  const done = steps.filter((s) => s.state === "done").length;
+  const done = steps.filter((s) => s.done).length;
+  const next = steps.find((s) => !s.done);
+
+  // nothing left to do: one quiet line instead of a full checklist
+  if (!next) {
+    return (
+      <Card className="flex items-center gap-3 p-4">
+        <span className="bg-success flex size-6 shrink-0 items-center justify-center rounded-full text-white">
+          <Check className="size-3.5" aria-hidden />
+        </span>
+        <p className="text-sm font-medium">Setup complete. Your assistant is ready.</p>
+      </Card>
+    );
+  }
 
   return (
     <Card className="p-5 sm:p-6">
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="text-base font-semibold">Setup progress</h2>
-        <span className="text-muted-foreground text-sm tabular-nums">
-          {done} of {steps.length}
-        </span>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-base font-semibold">Setup progress</h2>
+          <p className="text-muted-foreground mt-0.5 text-sm tabular-nums">
+            {done} of {steps.length} done. Next: {next.title.toLowerCase()}.
+          </p>
+        </div>
+        {next.href && (
+          <Link href={next.href} className={buttonVariants({ size: "sm" })}>
+            {next.action}
+            <ArrowRight className="size-3.5" aria-hidden />
+          </Link>
+        )}
       </div>
       <div
-        className="bg-border mt-3 h-1 overflow-hidden rounded-full"
+        className="bg-border mt-4 h-1.5 overflow-hidden rounded-full"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={steps.length}
@@ -93,35 +119,51 @@ export function SetupChecklist({
           style={{ width: `${(done / steps.length) * 100}%` }}
         />
       </div>
-      <ol className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {steps.map((s) => (
-          <li key={s.title} className="flex items-start gap-3">
-            <span
-              className={cn(
-                "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border",
-                s.state === "done"
-                  ? "border-success bg-success text-white"
-                  : "border-border text-transparent",
-              )}
-              aria-hidden
-            >
-              <Check className="size-3" />
-            </span>
-            <div>
+      <ol className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map((s, i) => {
+          const current = s === next;
+          const body = (
+            <>
+              <span
+                className={cn(
+                  "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs tabular-nums",
+                  s.done
+                    ? "border-success bg-success text-white"
+                    : current
+                      ? "border-primary text-primary"
+                      : "border-border text-muted-foreground",
+                )}
+                aria-hidden
+              >
+                {s.done ? <Check className="size-3.5" /> : i + 1}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-medium">{s.title}</span>
+                <span className="text-muted-foreground block text-xs">{s.note}</span>
+              </span>
+            </>
+          );
+          const box = cn(
+            "flex h-full items-start gap-3 rounded-xl border p-3",
+            current
+              ? "border-primary/50 bg-primary/5"
+              : "border-transparent bg-surface-muted",
+          );
+          return (
+            <li key={s.title}>
               {s.href ? (
                 <Link
                   href={s.href}
-                  className="text-sm font-medium underline-offset-4 hover:underline"
+                  className={cn(box, "hover:border-foreground/20 transition-colors")}
                 >
-                  {s.title}
+                  {body}
                 </Link>
               ) : (
-                <p className="text-sm font-medium">{s.title}</p>
+                <div className={box}>{body}</div>
               )}
-              <p className="text-muted-foreground text-xs">{s.note}</p>
-            </div>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ol>
     </Card>
   );

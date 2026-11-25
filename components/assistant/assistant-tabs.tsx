@@ -1,5 +1,6 @@
 "use client";
 
+import { BookOpen, Code, Palette, Play, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -9,46 +10,51 @@ export function AssistantTabs({ assistantId }: { assistantId: string }) {
   const pathname = usePathname();
   const base = `/dashboard/assistants/${assistantId}`;
   const tabs = [
-    { href: base, label: "Settings", active: pathname === base },
+    { href: base, label: "Settings", icon: Settings, active: pathname === base },
     {
       href: `${base}/knowledge`,
       label: "Knowledge",
+      icon: BookOpen,
       active: pathname.startsWith(`${base}/knowledge`),
     },
     {
       href: `${base}/preview`,
       label: "Preview",
+      icon: Play,
       active: pathname.startsWith(`${base}/preview`),
     },
     {
       href: `${base}/appearance`,
       label: "Appearance",
+      icon: Palette,
       active: pathname.startsWith(`${base}/appearance`),
     },
     {
       href: `${base}/install`,
       label: "Install",
+      icon: Code,
       active: pathname.startsWith(`${base}/install`),
     },
   ];
   return (
     <nav
       aria-label="Assistant sections"
-      className="border-border mb-8 flex gap-1 border-b"
+      className="bg-surface-muted mb-6 flex gap-1 overflow-x-auto rounded-2xl p-1"
     >
-      {tabs.map((t) => (
+      {tabs.map(({ href, label, active, icon: Icon }) => (
         <Link
-          key={t.href}
-          href={t.href}
-          aria-current={t.active ? "page" : undefined}
+          key={href}
+          href={href}
+          aria-current={active ? "page" : undefined}
           className={cn(
-            "-mb-px border-b-2 px-3 py-2.5 text-sm font-medium transition-colors",
-            t.active
-              ? "border-foreground text-foreground"
-              : "text-muted-foreground hover:text-foreground border-transparent",
+            "inline-flex h-10 flex-1 shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-sm font-medium whitespace-nowrap transition-colors",
+            active
+              ? "bg-surface text-foreground shadow-sm"
+              : "text-muted-foreground hover:text-foreground",
           )}
         >
-          {t.label}
+          <Icon className="size-4" aria-hidden />
+          {label}
         </Link>
       ))}
     </nav>

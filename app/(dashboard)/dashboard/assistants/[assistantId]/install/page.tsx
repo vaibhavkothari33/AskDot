@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { AssistantTabs } from "@/components/assistant/assistant-tabs";
-import { StatusBadge } from "@/components/assistant/status-badge";
-import { PageHeader } from "@/components/dashboard/page-header";
+import { AssistantHeader } from "@/components/assistant/assistant-header";
 import { InstallPanel } from "@/components/widget/install-panel";
 import { requireWorkspaceContext } from "@/lib/auth/session";
 import { AppError } from "@/lib/errors";
@@ -37,14 +36,8 @@ export default async function InstallPage(
 
   return (
     <>
-      <PageHeader
-        back={{ href: "/dashboard/assistants", label: "Assistants" }}
-        title={
-          <>
-            <span className="truncate">{assistant.name}</span>
-            <StatusBadge status={assistant.status} />
-          </>
-        }
+      <AssistantHeader
+        assistant={assistant}
         description="Put this assistant on your website with one line of code."
       />
       <AssistantTabs assistantId={assistantId} />

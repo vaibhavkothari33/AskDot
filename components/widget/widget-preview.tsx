@@ -50,10 +50,30 @@ export function WidgetPreview({ config }: { config: PublicWidgetConfig }) {
   }, [key]);
 
   return (
-    <div
-      ref={container}
-      aria-label="Live preview of your widget"
-      className="bg-dots border-border bg-surface-muted relative h-[620px] overflow-hidden rounded-[14px] border"
-    />
+    <div className="border-border bg-surface overflow-hidden rounded-[18px] border">
+      <div className="border-border bg-surface-muted flex items-center gap-1.5 border-b px-4 py-3">
+        <span className="size-2.5 rounded-full bg-[#ff5f57]" aria-hidden />
+        <span className="size-2.5 rounded-full bg-[#febc2e]" aria-hidden />
+        <span className="size-2.5 rounded-full bg-[#28c840]" aria-hidden />
+        <span className="border-border bg-surface text-muted-foreground mx-auto rounded-full border px-3 py-0.5 text-xs">
+          your-website.com
+        </span>
+      </div>
+      <div className="relative h-[clamp(30rem,calc(100svh-10rem),40rem)]">
+        {/* stand-in page content */}
+        <div className="space-y-3 p-6" aria-hidden>
+          <div className="bg-surface-muted h-5 w-1/3 rounded" />
+          <div className="bg-surface-muted h-3 w-2/3 rounded" />
+          <div className="bg-surface-muted h-3 w-1/2 rounded" />
+          <div className="bg-surface-muted mt-5 h-32 rounded-xl" />
+          <div className="bg-surface-muted h-3 w-3/5 rounded" />
+        </div>
+        <div
+          ref={container}
+          aria-label="Live preview of your widget"
+          className="absolute inset-0"
+        />
+      </div>
+    </div>
   );
 }

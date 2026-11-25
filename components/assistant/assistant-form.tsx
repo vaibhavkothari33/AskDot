@@ -87,8 +87,8 @@ export function AssistantForm({
     </div>
   );
 
-  return (
-    <form action={formAction} className="space-y-6" noValidate>
+  const basics = (
+    <div className="space-y-5">
       <Field id="name" label="Assistant name" error={err("name")}>
         <Input
           id="name"
@@ -117,8 +117,25 @@ export function AssistantForm({
           invalid={!!err("business_description")}
         />
       </Field>
+    </div>
+  );
 
-      {compact ? (
+  const status = (
+    <>
+      {state.saved && !pending && <span className="text-success text-sm">Saved</span>}
+      {state.error && (
+        <span role="alert" className="text-danger text-sm">
+          {state.error}
+        </span>
+      )}
+    </>
+  );
+
+  // creating: the short form
+  if (compact) {
+    return (
+      <form action={formAction} className="space-y-6" noValidate>
+        {basics}
         <details
           className="group border-border rounded-xl border"
           open={advancedHasError || undefined}
@@ -137,28 +154,49 @@ export function AssistantForm({
           </summary>
           <div className="border-border border-t px-4 py-5">{advanced}</div>
         </details>
-      ) : (
-        <div className="border-border border-t pt-6">{advanced}</div>
-      )}
+        <div className="flex flex-wrap items-center gap-3" aria-live="polite">
+          <Button type="submit" loading={pending}>
+            {submitLabel}
+          </Button>
+          {cancelHref && (
+            <Link
+              href={cancelHref}
+              className="text-muted-foreground hover:text-foreground rounded-md px-2 py-2 text-sm transition-colors"
+            >
+              Cancel
+            </Link>
+          )}
+          {status}
+        </div>
+      </form>
+    );
+  }
 
-      <div className="flex flex-wrap items-center gap-3" aria-live="polite">
+  // editing: two titled cards and a save bar that stays in view
+  const group = (title: string, hint: string, body: React.ReactNode) => (
+    <section className="border-border bg-surface rounded-[18px] border">
+      <header className="border-border border-b px-5 py-4">
+        <h2 className="text-base font-semibold">{title}</h2>
+        <p className="text-muted-foreground mt-0.5 text-sm">{hint}</p>
+      </header>
+      <div className="p-5">{body}</div>
+    </section>
+  );
+
+  return (
+    <form action={formAction} className="space-y-6" noValidate>
+      {group("The basics", "Its name and what your business does.", basics)}
+      {group("How it answers", "Tone, language and what to say when unsure.", advanced)}
+      <div
+        className="border-border bg-surface sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-3 shadow-lg"
+        aria-live="polite"
+      >
+        <p className="text-muted-foreground pl-2 text-sm">
+          {state.saved || state.error ? status : "Changes apply to this assistant only."}
+        </p>
         <Button type="submit" loading={pending}>
           {submitLabel}
         </Button>
-        {cancelHref && (
-          <Link
-            href={cancelHref}
-            className="text-muted-foreground hover:text-foreground rounded-md px-2 py-2 text-sm transition-colors"
-          >
-            Cancel
-          </Link>
-        )}
-        {state.saved && !pending && <span className="text-success text-sm">Saved</span>}
-        {state.error && (
-          <span role="alert" className="text-danger text-sm">
-            {state.error}
-          </span>
-        )}
       </div>
     </form>
   );

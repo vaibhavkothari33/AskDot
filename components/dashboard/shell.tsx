@@ -83,7 +83,7 @@ export function DashboardShell({ workspaceName, email, children }: ShellProps) {
             <SignOut />
           </div>
         </div>
-        <nav aria-label="Main" className="flex gap-1 px-4 pb-3 sm:px-6">
+        <nav aria-label="Main" className="flex gap-1 overflow-x-auto px-4 pb-3 sm:px-6">
           <NavLink href="/dashboard/assistants" icon={NAV_ICON}>
             <span className="ml-1.5">Assistants</span>
           </NavLink>
@@ -97,7 +97,7 @@ export function DashboardShell({ workspaceName, email, children }: ShellProps) {
       </header>
 
       <main className="min-w-0 flex-1">
-        <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
+        <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 sm:py-12">
           {children}
         </div>
       </main>

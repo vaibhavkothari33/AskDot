@@ -252,7 +252,7 @@ export function ChatPanel({ assistantId, suggestions, knowledgeHref }: Props) {
                 void send(input);
               }
             }}
-            className="placeholder:text-muted-foreground max-h-36 min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-base outline-none sm:text-sm"
+            className="placeholder:text-muted-foreground max-h-36 min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-base focus-visible:outline-none! sm:text-sm"
           />
           {streaming ? (
             <Button

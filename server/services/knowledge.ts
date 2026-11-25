@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { after } from "next/server";
 import { AppError } from "@/lib/errors";
 import { LIMITS } from "@/lib/limits";
 import { logger } from "@/lib/logger";
@@ -90,6 +91,15 @@ async function enqueueIngest(source: KnowledgeSource): Promise<KnowledgeSource> 
   }
 }
 
+/**
+ * Answers the browser as soon as the source is saved; the job is queued right after the response.
+ * A failure there marks the source failed, which the Sources list shows with a Retry button.
+ */
+function enqueueAfterResponse(source: KnowledgeSource): KnowledgeSource {
+  after(() => enqueueIngest(source));
+  return source;
+}
+
 export async function listKnowledge(
   ctx: Ctx,
   assistantId: string,
@@ -129,7 +139,7 @@ export async function createSource(
       url: normalized,
       createdBy: ctx.user.id,
     });
-    return enqueueIngest(source);
+    return enqueueAfterResponse(source);
   }
 
   const source = await insertSource(admin, {
@@ -140,7 +150,7 @@ export async function createSource(
     rawText: input.answer,
     createdBy: ctx.user.id,
   });
-  return enqueueIngest(source);
+  return enqueueAfterResponse(source);
 }
 
 export async function createFileSource(ctx: Ctx, assistantId: string, file: File) {
@@ -188,7 +198,7 @@ export async function createFileSource(ctx: Ctx, assistantId: string, file: File
       mimeType: validated.mime,
       createdBy: ctx.user.id,
     });
-    return enqueueIngest(source);
+    return enqueueAfterResponse(source);
   } catch (err) {
     await admin.storage.from("knowledge-files").remove([storagePath]); // no orphaned upload
     throw err;
@@ -206,7 +216,7 @@ export async function retrySource(ctx: Ctx, sourceId: string) {
     status: "pending",
     error_message: null,
   });
-  return enqueueIngest({ ...source, status: "pending", error_message: null });
+  return enqueueAfterResponse({ ...source, status: "pending", error_message: null });
 }
 
 export async function deleteSource(ctx: Ctx, sourceId: string) {

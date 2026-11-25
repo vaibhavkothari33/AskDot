@@ -1,5 +1,5 @@
 import type { ChatEvent, ChatSource } from "../../lib/chat-events";
-import { dotMonoSvg } from "../../lib/dot";
+import { dotMonoSvg, dotSvg } from "../../lib/dot";
 import type { PublicWidgetConfig } from "../../lib/widget-types";
 import { WidgetHttpError, type WidgetApi } from "./api";
 import { readableOn, renderAnswer, safeColor, safeHttpUrl } from "./render";
@@ -23,6 +23,8 @@ export interface WidgetHandle {
 }
 
 const CHAT_ICON = dotMonoSvg(30);
+// the mascot stands in for a logo, so owners never have to upload one
+const DOT_FACE = dotSvg("neutral");
 const CLOSE_ICON =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
 const SEND_ICON =
@@ -75,14 +77,17 @@ export function mountWidget(opts: MountOptions): WidgetHandle {
   panel.setAttribute("aria-label", config.title);
 
   const header = el("div", "header");
-  const avatar = el("div", "avatar", (config.title.trim()[0] ?? "?").toUpperCase());
+  const avatar = el("div", "avatar");
+  avatar.innerHTML = DOT_FACE; // our own constant, never visitor or owner input
   avatar.setAttribute("aria-hidden", "true");
   const title = el("div", "title", config.title);
   const closeBtn = el("button", "btn");
   closeBtn.type = "button";
   closeBtn.setAttribute("aria-label", "Close chat");
   closeBtn.innerHTML = CLOSE_ICON;
-  header.append(avatar, title, closeBtn);
+  const who = el("div", "who");
+  who.append(title, el("div", "sub", "AI assistant · replies in seconds"));
+  header.append(avatar, who, closeBtn);
 
   const log = el("div", "log");
   log.setAttribute("role", "log");
@@ -101,22 +106,31 @@ export function mountWidget(opts: MountOptions): WidgetHandle {
   sendBtn.disabled = true;
   sendBtn.setAttribute("aria-label", "Send message");
   sendBtn.innerHTML = SEND_ICON;
-  composer.append(input, sendBtn);
+  const field = el("div", "field");
+  field.append(input, sendBtn);
+  composer.append(field);
 
   panel.append(header, log, chips, composer);
 
   if (config.poweredBy) {
-    const brand = el("div", "brand", "Powered by ");
+    // the Askdot strip: little mascot, then the name (a link only when the address is safe)
+    const brand = el("div", "brand");
     const href = safeHttpUrl(config.poweredBy.url);
-    if (href) {
-      const a = el("a", undefined, config.poweredBy.name);
-      a.href = href;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      brand.append(a);
-    } else {
-      brand.append(config.poweredBy.name);
+    const inner = el(href ? "a" : "span", "brand-link");
+    if (href && inner instanceof HTMLAnchorElement) {
+      inner.href = href;
+      inner.target = "_blank";
+      inner.rel = "noopener noreferrer";
     }
+    const icon = el("span", "brand-dot");
+    icon.innerHTML = DOT_FACE;
+    icon.setAttribute("aria-hidden", "true");
+    inner.append(
+      icon,
+      el("span", undefined, "Powered by"),
+      el("b", undefined, config.poweredBy.name),
+    );
+    brand.append(inner);
     panel.append(brand);
   }
 
@@ -127,7 +141,8 @@ export function mountWidget(opts: MountOptions): WidgetHandle {
   launcher.setAttribute("aria-haspopup", "dialog");
   launcher.setAttribute("aria-expanded", "false");
   launcher.setAttribute("aria-controls", panelId);
-  launcher.innerHTML = CHAT_ICON;
+  // both icons are present; CSS swaps them when the panel opens
+  launcher.innerHTML = `<span class="i-chat">${CHAT_ICON}</span><span class="i-close">${CLOSE_ICON}</span>`;
 
   root.append(panel, launcher);
   shadow.append(style, root);
@@ -203,6 +218,7 @@ export function mountWidget(opts: MountOptions): WidgetHandle {
 
     if (!retriedOnce) {
       chips.replaceChildren(); // starter questions only make sense before the first message
+      intro.remove();
       addUser(text);
     }
     busy = true;
@@ -268,7 +284,14 @@ export function mountWidget(opts: MountOptions): WidgetHandle {
     if (!destroyed && panel.classList.contains("open")) input.focus();
   }
 
-  // welcome message and starter questions
+  // greeting card (until the first question), welcome message and starter questions
+  const intro = el("div", "intro");
+  intro.setAttribute("aria-hidden", "true");
+  intro.append(
+    el("strong", undefined, "Hello there"),
+    el("small", undefined, "Ask a question and get an answer in seconds."),
+  );
+  log.append(intro);
   addBot(config.welcomeMessage);
   for (const q of config.suggestedQuestions.slice(0, 3)) {
     const chip = el("button", "chip", q);

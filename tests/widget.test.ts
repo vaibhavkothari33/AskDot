@@ -210,7 +210,8 @@ describe("mountWidget: structure and appearance", () => {
       welcomeMessage: "Welcome in!",
       placeholder: "Ask us…",
     });
-    expect(w.q(".avatar").textContent).toBe("L");
+    // the mascot is the avatar for everyone: no logo upload
+    expect(w.root.querySelector(".avatar svg")).toBeTruthy();
     expect(w.log().textContent).toContain("Welcome in!");
     expect(w.input().placeholder).toBe("Ask us…");
   });

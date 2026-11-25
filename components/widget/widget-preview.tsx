@@ -60,13 +60,30 @@ export function WidgetPreview({ config }: { config: PublicWidgetConfig }) {
         </span>
       </div>
       <div className="relative h-[clamp(30rem,calc(100svh-10rem),40rem)]">
-        {/* stand-in page content */}
-        <div className="space-y-3 p-6" aria-hidden>
-          <div className="bg-surface-muted h-5 w-1/3 rounded" />
-          <div className="bg-surface-muted h-3 w-2/3 rounded" />
-          <div className="bg-surface-muted h-3 w-1/2 rounded" />
-          <div className="bg-surface-muted mt-5 h-32 rounded-xl" />
-          <div className="bg-surface-muted h-3 w-3/5 rounded" />
+        {/* stand-in page content, tinted with the chosen colour */}
+        <div className="bg-dots h-full space-y-5 p-5" aria-hidden>
+          <div className="flex items-center justify-between">
+            <span className="bg-foreground/80 h-4 w-20 rounded-full" />
+            <span className="flex gap-2">
+              <span className="bg-border h-2.5 w-10 rounded-full" />
+              <span className="bg-border h-2.5 w-10 rounded-full" />
+              <span className="bg-border h-2.5 w-10 rounded-full" />
+            </span>
+          </div>
+          <div className="space-y-2.5 pt-4">
+            <div className="bg-foreground/15 h-6 w-3/4 rounded-lg" />
+            <div className="bg-foreground/15 h-6 w-1/2 rounded-lg" />
+            <div className="bg-border h-2.5 w-2/3 rounded-full" />
+            <div
+              className="mt-4 h-8 w-28 rounded-full"
+              style={{ background: config.accentColor, opacity: 0.9 }}
+            />
+          </div>
+          <div className="grid grid-cols-3 gap-3 pt-4">
+            <div className="bg-surface-muted h-24 rounded-xl" />
+            <div className="bg-surface-muted h-24 rounded-xl" />
+            <div className="bg-surface-muted h-24 rounded-xl" />
+          </div>
         </div>
         <div
           ref={container}

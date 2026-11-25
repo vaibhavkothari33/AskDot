@@ -197,3 +197,19 @@ export async function sourceStatusCounts(
       .length,
   };
 }
+
+/** Storage paths of every uploaded file belonging to one assistant. */
+export async function listAssistantStoragePaths(
+  admin: SupabaseClient,
+  workspaceId: string,
+  assistantId: string,
+): Promise<string[]> {
+  const { data, error } = await admin
+    .from("knowledge_sources")
+    .select("storage_path")
+    .eq("workspace_id", workspaceId)
+    .eq("assistant_id", assistantId)
+    .not("storage_path", "is", null);
+  if (error) throw error;
+  return (data ?? []).map((r) => r.storage_path as string);
+}

@@ -2,6 +2,8 @@ import "server-only";
 import { AppError } from "@/lib/errors";
 import type { WorkspaceContext } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { logger } from "@/lib/logger";
+import { listAssistantStoragePaths } from "@/server/repositories/knowledge";
 import { assertCanCreateAssistant } from "@/server/services/plans";
 import {
   getAssistant,
@@ -52,6 +54,15 @@ export async function updateAssistantForWorkspace(
 }
 
 export async function deleteAssistantForWorkspace(ctx: Ctx, id: string) {
-  const ok = await removeAssistant(createAdminClient(), ctx.workspace.id, id);
+  const admin = createAdminClient();
+  // read the file paths first: the rows that hold them go away with the assistant
+  const paths = await listAssistantStoragePaths(admin, ctx.workspace.id, id);
+  const ok = await removeAssistant(admin, ctx.workspace.id, id);
   if (!ok) throw new AppError("not_found", "Assistant not found.");
+  if (paths.length > 0) {
+    const { error } = await admin.storage.from("knowledge-files").remove(paths);
+    if (error) {
+      logger.warn("storage_cleanup_failed", { assistantId: id, message: error.message });
+    }
+  }
 }

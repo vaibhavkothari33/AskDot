@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Dot } from "@/components/brand/dot";
 import { cn } from "@/lib/utils";
 
 interface EmptyStateProps {
@@ -25,7 +26,7 @@ export function EmptyState({
         className,
       )}
     >
-      {illustration && <div className="mb-4">{illustration}</div>}
+      <div className="mb-4">{illustration ?? <Dot pose="wave" className="w-20" />}</div>
       <h3 className="text-base font-semibold">{title}</h3>
       <p className="text-muted-foreground mt-1 max-w-sm text-sm">{description}</p>
       {action && <div className="mt-5">{action}</div>}

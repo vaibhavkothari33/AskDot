@@ -1,4 +1,5 @@
-import { BarChart3, Bot, LogOut, MessageSquare } from "lucide-react";
+import { BarChart3, LogOut, MessageSquare } from "lucide-react";
+import { Dot } from "@/components/brand/dot";
 import { Logo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/brand/theme-toggle";
 import { NavLink } from "@/components/dashboard/nav-link";
@@ -21,7 +22,7 @@ function SignOut() {
   );
 }
 
-const NAV_ICON = <Bot className="size-4" aria-hidden />;
+const NAV_ICON = <Dot className="size-4" />;
 const CONVERSATIONS_ICON = <MessageSquare className="size-4" aria-hidden />;
 const USAGE_ICON = <BarChart3 className="size-4" aria-hidden />;
 

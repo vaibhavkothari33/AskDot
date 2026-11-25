@@ -47,8 +47,14 @@ export function SiteFooter({ className }: { className?: string }) {
           </ul>
         </nav>
       </div>
-      <p className="text-muted-foreground mx-auto w-full max-w-6xl px-4 pb-8 text-xs sm:px-6">
-        © {productConfig.name}
+      <p className="text-muted-foreground mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-4 px-4 pb-8 text-xs sm:px-6">
+        <span>© {productConfig.name}</span>
+        <Link href="/privacy" className="inline-block py-2 hover:underline">
+          Privacy
+        </Link>
+        <Link href="/terms" className="inline-block py-2 hover:underline">
+          Terms
+        </Link>
       </p>
     </footer>
   );

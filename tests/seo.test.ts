@@ -107,7 +107,12 @@ describe("sitemap.xml", () => {
   const entries = sitemap();
 
   it("lists the public pages and not the private or sign-in pages", () => {
-    expect(entries.map((e) => new URL(e.url).pathname)).toEqual(["/", "/docs"]);
+    expect(entries.map((e) => new URL(e.url).pathname)).toEqual([
+      "/",
+      "/docs",
+      "/privacy",
+      "/terms",
+    ]);
     for (const e of entries)
       expect(e.url).not.toMatch(/dashboard|admin|onboarding|login|api/);
   });

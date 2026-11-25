@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Dot } from "@/components/brand/dot";
 import { Crowd } from "@/components/marketing/crowd";
+import { PixelSky } from "@/components/marketing/pixel-sky";
 import { OrbitHero } from "@/components/marketing/orbit/orbit-hero";
 import { FAQ_ITEMS, Faq } from "@/components/marketing/faq";
 import {
@@ -146,6 +148,13 @@ export default function Home() {
           </BentoGrid>
         </section>
 
+        <Interlude
+          flip
+          art={<Dot pose="thinking" className="w-40 shrink-0 sm:w-52" />}
+          title="Dot reads it once."
+          muted="Then you stop repeating yourself."
+        />
+
         {/* Honesty */}
         <section className={section}>
           <Reveal>
@@ -259,16 +268,24 @@ export default function Home() {
         </section>
 
         {/* Final CTA */}
-        <section className="mx-auto mt-28 flex w-full max-w-3xl flex-col items-center px-4 text-center sm:mt-40 sm:px-6">
+        <section className="mx-auto mt-28 w-full max-w-6xl px-4 sm:mt-40 sm:px-6">
           <Reveal>
-            <SectionHeading
-              title="Your customers have questions."
-              subtitle="Answer them in minutes."
-            />
+            <div className="relative overflow-hidden rounded-[28px] sm:rounded-[36px]">
+              <PixelSky tone="day" columns={120} />
+              <div className="relative flex flex-col items-center px-4 pt-28 pb-6 sm:pt-32 sm:pb-10">
+                <div className="bg-surface flex w-full max-w-2xl flex-col items-center rounded-[24px] px-5 py-8 text-center sm:px-10 sm:py-10">
+                  <Dot pose="wave" className="mb-5 w-24" />
+                  <SectionHeading
+                    title="Your customers have questions."
+                    subtitle="Answer them in minutes."
+                  />
+                  <Link href="/login" className={`${buttonVariants()} mt-8`}>
+                    Get started with Google
+                  </Link>
+                </div>
+              </div>
+            </div>
           </Reveal>
-          <Link href="/login" className={`${buttonVariants()} mt-8`}>
-            Get started with Google
-          </Link>
         </section>
 
         <section

@@ -1,4 +1,5 @@
 import type { ChatEvent, ChatSource } from "../../lib/chat-events";
+import { dotMonoSvg } from "../../lib/dot";
 import type { PublicWidgetConfig } from "../../lib/widget-types";
 import { WidgetHttpError, type WidgetApi } from "./api";
 import { readableOn, renderAnswer, safeColor, safeHttpUrl } from "./render";
@@ -21,8 +22,7 @@ export interface WidgetHandle {
   destroy(): void;
 }
 
-const CHAT_ICON =
-  '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+const CHAT_ICON = dotMonoSvg(30);
 const CLOSE_ICON =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
 const SEND_ICON =

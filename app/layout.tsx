@@ -38,14 +38,11 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false, email: false, address: false },
 };
 
-/** Phones: real device width, and a browser bar that matches the page in both themes. */
+/** Phones: real device width, and a browser bar that matches the page. */
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f4f0" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f0f0e" },
-  ],
+  themeColor: "#f5f4f0",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

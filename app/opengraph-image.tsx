@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { productConfig } from "@/lib/config";
+import { DOT_COLORS, dotArt, runs } from "@/lib/dot";
 
 /** The picture shown when the site is shared on social networks and in chat apps. */
 export const alt = `${productConfig.name}: add an AI assistant to your website in minutes`;
@@ -61,8 +62,30 @@ export default function OpenGraphImage() {
           width: 600,
         }}
       >
-        <div style={{ display: "flex", fontSize: 34, fontWeight: 700, marginBottom: 36 }}>
-          {productConfig.name}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            fontSize: 40,
+            fontWeight: 700,
+            marginBottom: 36,
+          }}
+        >
+          <svg width="56" height="56" viewBox="0 0 16 16" style={{ marginRight: 14 }}>
+            {(["k", "b", "w"] as const).flatMap((letter) =>
+              runs(dotArt("neutral"), letter).map(([x, y, w]) => (
+                <rect
+                  key={`${letter}${x}-${y}`}
+                  x={x}
+                  y={y}
+                  width={w}
+                  height={1}
+                  fill={DOT_COLORS[letter]}
+                />
+              )),
+            )}
+          </svg>
+          {productConfig.name.toLowerCase()}
         </div>
         <div
           style={{

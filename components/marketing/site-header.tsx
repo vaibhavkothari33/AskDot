@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
-import { ThemeToggle } from "@/components/brand/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 
 const LINKS = [
@@ -13,7 +12,7 @@ const LINKS = [
 
 export function SiteHeader() {
   return (
-    <header className="bg-background sticky top-0 z-40">
+    <header data-light-only className="bg-background sticky top-0 z-40">
       <div className="mx-auto grid w-full max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-4 sm:px-6">
         <Logo />
         <nav
@@ -31,7 +30,6 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="col-start-3 flex items-center justify-end gap-1 sm:gap-2">
-          <ThemeToggle />
           <Link href="/login" className={buttonVariants({ size: "sm" })}>
             Get started
           </Link>

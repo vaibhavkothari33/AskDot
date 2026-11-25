@@ -51,7 +51,7 @@ export function Crowd({
         height={632}
         sizes="(min-width: 1024px) 1024px, 100vw"
         loading={eager ? "eager" : "lazy"}
-        className="block h-auto w-full dark:invert"
+        className="block h-auto w-full"
       />
     </div>
   );

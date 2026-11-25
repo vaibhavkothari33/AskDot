@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { AlertCircle, Building2, FileText, Globe, MessageSquareText } from "lucide-react";
 import type { ChatSource } from "@/lib/chat-events";
+import { Dot } from "@/components/brand/dot";
 import { cn } from "@/lib/utils";
 
 export interface UiMessage {
@@ -137,6 +138,7 @@ export function ChatMessage({
               className="text-muted-foreground flex items-center gap-1.5 text-sm"
               role="status"
             >
+              <Dot pose="thinking" className="mr-1 w-7" />
               <span className="bg-muted-foreground size-1.5 animate-pulse rounded-full" />
               <span className="bg-muted-foreground size-1.5 animate-pulse rounded-full [animation-delay:150ms]" />
               <span className="bg-muted-foreground size-1.5 animate-pulse rounded-full [animation-delay:300ms]" />
@@ -147,11 +149,14 @@ export function ChatMessage({
       )}
 
       {message.status === "done" && message.usedFallback && (
-        <p className="text-muted-foreground px-1 text-xs">
-          Nothing in your knowledge matched this question.{" "}
-          <Link href={knowledgeHref} className="underline underline-offset-2">
-            Add knowledge
-          </Link>
+        <p className="text-muted-foreground flex items-center gap-2 px-1 text-xs">
+          <Dot pose="puzzled" className="w-7 shrink-0" />
+          <span>
+            Nothing in your knowledge matched this question.{" "}
+            <Link href={knowledgeHref} className="underline underline-offset-2">
+              Add knowledge
+            </Link>
+          </span>
         </p>
       )}
 

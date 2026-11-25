@@ -1,6 +1,6 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
+import { Contrast } from "lucide-react";
 
 /** Stateless: reads and writes the data-theme attribute directly. */
 export function ThemeToggle() {
@@ -23,8 +23,10 @@ export function ThemeToggle() {
       aria-label="Toggle dark mode"
       className="text-muted-foreground hover:text-foreground hover:bg-surface-muted inline-flex size-9 items-center justify-center rounded-full transition-colors"
     >
-      <Moon className="size-4 dark:hidden" aria-hidden />
-      <Sun className="hidden size-4 dark:block" aria-hidden />
+      <Contrast
+        className="size-4 transition-transform duration-300 dark:rotate-180"
+        aria-hidden
+      />
     </button>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Dot } from "@/components/brand/dot";
 import { InstallGuide } from "@/components/docs/install-guide";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
@@ -30,6 +31,7 @@ export default function DocsPage() {
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-4xl px-4 pt-12 sm:px-6 sm:pt-20">
+        <Dot pose="wave" className="mb-4 w-20" />
         <p className="text-muted-foreground text-xs font-semibold tracking-[0.14em] uppercase">
           Docs
         </p>

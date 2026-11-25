@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Bot, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { Dot } from "@/components/brand/dot";
 import { StatusBadge } from "@/components/assistant/status-badge";
 import type { Assistant } from "@/types/assistant";
 
@@ -22,7 +23,7 @@ export function AssistantList({ items }: { items: Assistant[] }) {
             className="hover:bg-surface-muted group flex items-center gap-4 px-4 py-4 transition-colors focus-visible:outline-offset-[-2px] sm:px-5"
           >
             <span className="bg-surface-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-lg">
-              <Bot className="size-5" aria-hidden />
+              <Dot className="size-7" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium sm:text-base">{a.name}</p>

@@ -98,6 +98,52 @@ export const PIXEL_ICONS: string[][] = [
   ],
 ];
 
+/** 9 x 9 extras: a code bracket pair, a question mark, a shield and a chain link. */
+export const CODE_ICON = [
+  ".........",
+  "..k...k..",
+  ".kb...bk.",
+  "kb.....bk",
+  "kb.....bk",
+  ".kb...bk.",
+  "..k...k..",
+  ".........",
+  ".........",
+];
+export const QUESTION_ICON = [
+  "..kkkkk..",
+  ".kbbbbbk.",
+  "kbbwwwbbk",
+  "kbbbbwbbk",
+  "kbbbwbbbk",
+  "kbbbbbbbk",
+  ".kbbwbbk.",
+  "..kkkkk..",
+  ".........",
+];
+export const SHIELD_ICON = [
+  ".kkkkkkk.",
+  "kbbbbbbbk",
+  "kbbbbbwbk",
+  "kbbbbwbbk",
+  "kbwbwbbbk",
+  ".kbwbbbk.",
+  "..kbbbk..",
+  "...kbk...",
+  "....k....",
+];
+export const LINK_ICON = [
+  ".........",
+  "....kkkk.",
+  "...kb..bk",
+  "...k..kbk",
+  "..kkkk.k.",
+  ".kbk..k..",
+  "kb..bk...",
+  ".kkkk....",
+  ".........",
+];
+
 /** The coloured squares of a drawing, to place inside an <svg>. `colors` overrides the palette. */
 export function PixelRects({
   art,

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { z } from "zod";
 import { PlanForm } from "@/components/admin/plan-form";
+import { Dot } from "@/components/brand/dot";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -42,6 +43,7 @@ export default async function AdminPage({
 
   return (
     <>
+      <Dot pose="wave" className="mb-3 w-20" />
       <PageHeader
         title="Admin"
         description="Internal view across all workspaces. It shows customer email addresses, so do not share screenshots."

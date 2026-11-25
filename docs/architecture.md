@@ -215,3 +215,7 @@ The full review, findings and checklist are in `docs/security.md`. Code changes:
 ## Install guide (`/docs`)
 
 `lib/install-guide.ts` holds the instructions once; the `/docs` page, the "Copy for agent" button and `/docs/install.md` (plain Markdown for agents) are all built from it. A pasted bot ID is used only if it has the real `bot_` format, so nothing else can be written into code people copy. The behaviour it describes comes from `widget/src/boot.ts`; change both together. Site builders are described generically and have not been tested. Logo files for Claude and Codex are in `public/logos/` (see the note there about trademarks).
+
+## Mascot, public pages and the preview demo
+
+**Dot** is defined once in `lib/dot.ts` as pixel rows; the site, `app/icon.svg`, the home-screen and share images and the widget launcher are drawn from it (a test checks the favicon file matches). **Public pages** carry `data-light-only` and stay light even if the dashboard theme is dark. **`/privacy` and `/terms`** describe what the code does today; they are not legal advice, need a lawyer's review and need `NEXT_PUBLIC_CONTACT_EMAIL`. The landing preview is a looping scripted demo that runs only while visible and not for reduced motion. Deleting an assistant now also removes its uploaded files from storage.

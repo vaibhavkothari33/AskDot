@@ -38,6 +38,26 @@
   color-scheme: dark;
 }
 
+/*
+ * Public pages (anything containing data-light-only) are always light, even for someone who chose
+ * the dark theme inside the dashboard.
+ */
+:root[data-theme="dark"]:has([data-light-only]) {
+  --background: #f5f4f0;
+  --surface: #ffffff;
+  --surface-muted: #f0efeb;
+  --foreground: #171717;
+  --muted-foreground: #737373;
+  --border: #e5e3de;
+  --primary: #3978f6;
+  --primary-hover: #2867e8;
+  --primary-foreground: #ffffff;
+  --success: #249b68;
+  --danger: #d94b4b;
+  --ring: #3978f6;
+  color-scheme: light;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
@@ -177,5 +197,41 @@ body {
     animation-iteration-count: 1 !important;
     animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Dot blinks: two drawings on top of each other, swapped for a moment every few seconds. */
+.dot-shut {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dot-open {
+    animation: dot-open 4.5s steps(1) infinite;
+  }
+  .dot-shut {
+    animation: dot-shut 4.5s steps(1) infinite;
+  }
+}
+
+@keyframes dot-open {
+  0%,
+  96% {
+    opacity: 1;
+  }
+  96.1%,
+  99% {
+    opacity: 0;
+  }
+}
+
+@keyframes dot-shut {
+  0%,
+  96% {
+    opacity: 0;
+  }
+  96.1%,
+  99% {
+    opacity: 1;
   }
 }

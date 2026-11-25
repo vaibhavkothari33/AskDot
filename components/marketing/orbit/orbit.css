@@ -288,15 +288,6 @@
   );
 }
 
-[data-theme="dark"] .orbit-shadow::after {
-  background: radial-gradient(
-    ellipse at center,
-    rgba(0, 0, 0, 0.6) 0%,
-    rgba(0, 0, 0, 0.28) 45%,
-    rgba(0, 0, 0, 0) 72%
-  );
-}
-
 /* ---- the small book inside the headline ---- */
 .orbit-mini {
   --bw: 0.62em;

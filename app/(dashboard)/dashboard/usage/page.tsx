@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Dot } from "@/components/brand/dot";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { AllowanceBanner, PlanSummary } from "@/components/usage/plan-summary";
 import { UsageOverviewView } from "@/components/usage/usage-overview";
@@ -19,6 +20,7 @@ export default async function UsagePage() {
 
   return (
     <>
+      <Dot className="mb-3 w-14" blink />
       <PageHeader
         title="Usage"
         description="Your plan, and answers, tokens and estimated AI cost over the last 30 days."

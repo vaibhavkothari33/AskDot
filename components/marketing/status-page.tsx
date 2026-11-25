@@ -1,5 +1,5 @@
+import { Dot } from "@/components/brand/dot";
 import { Logo } from "@/components/brand/logo";
-import { ThemeToggle } from "@/components/brand/theme-toggle";
 
 interface StatusPageProps {
   /** Small code shown above the title, e.g. "404". */
@@ -22,13 +22,13 @@ export function StatusPage({
   footer,
 }: StatusPageProps) {
   return (
-    <div className="flex min-h-svh flex-1 flex-col">
+    <div data-light-only className="flex min-h-svh flex-1 flex-col">
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
         <Logo />
-        <ThemeToggle />
       </header>
 
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-4 py-8 text-center sm:px-6">
+        <Dot pose="puzzled" className="mb-6 w-28 sm:w-32" />
         {code && (
           <p className="border-border bg-surface text-muted-foreground rounded-full border px-3 py-1 text-xs tabular-nums">
             {code}

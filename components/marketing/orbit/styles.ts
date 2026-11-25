@@ -3,8 +3,9 @@
  * project's Turbopack rule for *.css does not support CSS Modules.
  */
 export const styles = {
-  ch: "orbit-ch",
-  track: "orbit-track",
+  word: "orbit-word",
+  clip: "orbit-clip",
+  rise: "orbit-rise",
   icon: "orbit-icon",
   line: "orbit-line",
   searchInput: "orbit-searchInput",

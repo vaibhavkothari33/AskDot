@@ -435,9 +435,8 @@
   }
 }
 
-/* ---- headline: pixel icons turning into letters ----
-   Nothing here changes the layout: letters sit in their final place and only fade and clip in;
-   the line's centring glide and the icons move by transform. */
+/* ---- headline: each word's pixel icon floats up and the word rises into its place ----
+   Only transform and opacity move, and each word waits its turn through --i. */
 .orbit-line {
   display: block;
   text-align: center;
@@ -445,91 +444,72 @@
   min-height: 1.02em;
 }
 
-.orbit-track {
+.orbit-word {
+  --turn: calc(0.65s + var(--i, 0) * 0.11s);
   position: relative;
   display: inline-block;
-  white-space: nowrap;
-  transition: transform 0.4s cubic-bezier(0.25, 0.75, 0.2, 1);
-  will-change: transform;
 }
 
-.orbit-ch {
-  opacity: 0;
-  clip-path: inset(-20% 100% -20% 0);
-  transition:
-    clip-path 0.3s var(--ease),
-    opacity 0.12s linear;
+/* the word is hidden below this edge until it rises; clip-path keeps the text baseline */
+.orbit-clip {
+  display: inline-block;
+  clip-path: inset(-0.2em -0.15em -0.16em -0.15em);
 }
 
-.orbit-ch[data-on="true"] {
-  opacity: 1;
-  clip-path: inset(-20% -40% -20% -10%);
+.orbit-rise {
+  display: inline-block;
+  animation: orbit-word-up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) var(--turn) both;
 }
 
 .orbit-icon {
   position: absolute;
-  left: 0;
-  top: 0.2em;
+  left: 50%;
+  top: 50%;
   width: 0.6em;
   height: 0.6em;
-  overflow: visible;
+  margin: -0.3em 0 0 -0.3em;
   pointer-events: none;
-  transform: translate3d(var(--x, 0px), 0, 0);
-  transition: transform 0.4s cubic-bezier(0.25, 0.75, 0.2, 1);
-  will-change: transform;
+  opacity: 0;
+  animation:
+    orbit-icon-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)
+      calc(0.08s + var(--i, 0) * 0.04s) both,
+    orbit-icon-up 0.5s cubic-bezier(0.5, 0, 0.75, 0.4) var(--turn) forwards;
 }
 
-.orbit-icon[data-intro="true"] {
-  animation: orbit-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  animation-delay: calc(0.1s + var(--k, 0) * 70ms);
-}
-
-@keyframes orbit-pop {
+@keyframes orbit-word-up {
   from {
-    transform: translate3d(var(--x, 0px), 0, 0) scale(0);
-    opacity: 0;
+    transform: translate3d(0, 1.3em, 0);
   }
   to {
-    transform: translate3d(var(--x, 0px), 0, 0) scale(1);
-    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 
-/* the consumed icon squashes into an ink stroke and drops away where it stood */
-.orbit-icon[data-dying="true"] {
-  animation: orbit-ink 0.4s ease-in forwards;
-  transform-origin: 50% 85%;
-  transition: none;
-}
-
-@keyframes orbit-ink {
-  0% {
-    transform: translate3d(var(--x, 0px), 0, 0);
-    opacity: 1;
-    filter: none;
-  }
-  45% {
-    transform: translate3d(var(--x, 0px), 0, 0) scale(1.25, 0.16) rotate(-28deg);
-    opacity: 1;
-    filter: brightness(0);
-  }
-  100% {
-    transform: translate3d(var(--x, 0px), 0, 0) scale(1.1, 0.1) rotate(-90deg);
+@keyframes orbit-icon-in {
+  from {
     opacity: 0;
-    filter: brightness(0);
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes orbit-icon-up {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -1em, 0) scale(0.85);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .orbit-ch {
-    opacity: 1;
-    clip-path: none;
-    transition: none;
-  }
-
-  .orbit-track {
-    transition: none;
-    transform: none !important;
+  .orbit-rise {
+    animation: none;
   }
 
   .orbit-icon {

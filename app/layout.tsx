@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { SiteAnalytics } from "@/components/analytics";
 import { productConfig } from "@/lib/config";
 import { SEO, siteUrl } from "@/lib/seo";
 import "./globals.css";
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body suppressHydrationWarning className="flex min-h-full flex-col">
         {children}
+        <SiteAnalytics />
       </body>
     </html>
   );

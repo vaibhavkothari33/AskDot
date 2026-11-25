@@ -57,7 +57,7 @@ export default function PrivacyPage() {
             "Supabase: database, sign-in and file storage.",
             "OpenAI: turns text into search data and writes answers. The relevant passages from your content and the visitor's question are sent to it.",
             "Inngest: runs background tasks such as reading sources.",
-            "Vercel: hosts the website and application.",
+            "Vercel: hosts the website and application, and counts page views (Vercel Web Analytics, without cookies).",
             "Google: sign-in.",
           ],
           paragraphs: [
@@ -81,7 +81,9 @@ export default function PrivacyPage() {
             "Your display preference in the dashboard.",
             "On websites with an assistant, the random visitor identifier.",
           ],
-          paragraphs: ["We do not use advertising or tracking cookies."],
+          paragraphs: [
+            "We do not use advertising or tracking cookies. To see which pages are used, Vercel Web Analytics records page views without cookies; we remove sign-in codes, search terms and record numbers from the page address before it is sent.",
+          ],
         },
         {
           title: "Security",

@@ -60,9 +60,12 @@ function Row({ label, value }: { label: string; value: string }) {
 export function PlanSummary({
   state,
   assistantsUsed,
+  assistantsLimit,
 }: {
   state: WorkspacePlanState;
   assistantsUsed: number;
+  /** Infinity for admins. */
+  assistantsLimit: number;
 }) {
   const { plan, messages, period } = state;
   const pct = Math.min(
@@ -112,7 +115,14 @@ export function PlanSummary({
       </div>
 
       <dl className="divide-border mt-4 divide-y border-t">
-        <Row label="Assistants" value={`${assistantsUsed} of ${plan.assistants}`} />
+        <Row
+          label="Assistants"
+          value={
+            Number.isFinite(assistantsLimit)
+              ? `${assistantsUsed} of ${assistantsLimit}`
+              : `${assistantsUsed} (no limit)`
+          }
+        />
         <Row label="Sources per assistant" value={String(plan.sourcesPerAssistant)} />
         <Row label="Websites per assistant" value={String(plan.domainsPerAssistant)} />
         <Row

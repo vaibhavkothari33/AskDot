@@ -1,8 +1,10 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { WorkspaceContext } from "@/lib/auth/session";
+import { isAdminAccount } from "@/lib/auth/is-admin";
 import { AppError } from "@/lib/errors";
 import {
+  assistantLimit,
   billingPeriod,
   effectivePlan,
   usageLevel,
@@ -15,8 +17,6 @@ import {
   countCountedAnswers,
   getSubscription,
 } from "@/server/repositories/subscriptions";
-
-type Ctx = Pick<WorkspaceContext, "db" | "workspace">;
 
 export interface WorkspacePlanState {
   plan: Plan;
@@ -61,16 +61,25 @@ export function limitReached(what: string, limit: number, planName: string): App
   );
 }
 
-export async function assertCanCreateAssistant(ctx: Ctx) {
-  const [plan, count] = await Promise.all([
-    getPlanFor(ctx.db, ctx.workspace.id),
+/** This user's assistant limit in this workspace: the plan, capped, unless they are an admin. */
+export async function assistantLimitFor(
+  ctx: Pick<WorkspaceContext, "db" | "workspace" | "user">,
+) {
+  const plan = await getPlanFor(ctx.db, ctx.workspace.id);
+  return { plan, limit: assistantLimit(plan, isAdminAccount(ctx.user)) };
+}
+
+export async function assertCanCreateAssistant(
+  ctx: Pick<WorkspaceContext, "db" | "workspace" | "user">,
+): Promise<number> {
+  const [{ plan, limit }, count] = await Promise.all([
+    assistantLimitFor(ctx),
     countAssistants(ctx.db, ctx.workspace.id),
   ]);
-  if (count >= plan.assistants) {
-    throw limitReached(
-      plan.assistants === 1 ? "assistant" : "assistants",
-      plan.assistants,
-      plan.name,
-    );
-  }
+  if (count >= limit) throw assistantLimitReached(limit, plan.name);
+  return limit;
+}
+
+export function assistantLimitReached(limit: number, planName: string): AppError {
+  return limitReached(limit === 1 ? "assistant" : "assistants", limit, planName);
 }

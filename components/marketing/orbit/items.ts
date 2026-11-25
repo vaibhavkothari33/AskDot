@@ -158,7 +158,7 @@ export const ITEMS: SourceItem[] = [
     origin: "price-list.pdf",
     size: "2 pages",
     added: "5 days ago",
-    note: "Loaves from 4.50. Celebration cakes from 38. Delivery is free over 30 within five miles.",
+    note: "Loaves from £4.50. Celebration cakes from £38. Delivery is free over £30 within five miles.",
     cover: "#2b2b2b",
     spine: "#121212",
     endpaper: "#8fb39a",

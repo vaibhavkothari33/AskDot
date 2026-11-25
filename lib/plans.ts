@@ -81,6 +81,16 @@ export function planById(id: string | null | undefined): Plan {
     : PLANS.free;
 }
 
+/** No account except an admin's may have more assistants than this, whatever its plan says. */
+export const MAX_ASSISTANTS_PER_ACCOUNT = 2;
+
+/** How many assistants this account may have. Admins (ADMIN_EMAILS) are not limited. */
+export function assistantLimit(plan: Plan, isAdmin: boolean): number {
+  return isAdmin
+    ? Number.POSITIVE_INFINITY
+    : Math.min(plan.assistants, MAX_ASSISTANTS_PER_ACCOUNT);
+}
+
 export interface SubscriptionLike {
   plan: string;
   status: string;

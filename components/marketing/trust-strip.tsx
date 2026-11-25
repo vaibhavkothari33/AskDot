@@ -14,8 +14,8 @@ const ITEMS = [
   },
   {
     icon: LINK_ICON,
-    title: "Shows its source",
-    body: "Every answer says where it came from.",
+    title: "Free to start",
+    body: "One assistant and 150 answers a month. No card.",
   },
   {
     icon: QUESTION_ICON,

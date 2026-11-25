@@ -9,7 +9,7 @@ const STEPS = [
   {
     icon: PIXEL_ICONS[0]!,
     title: "Test it",
-    body: "Ask your assistant real questions in a preview. It answers from your content and shows where each answer came from.",
+    body: "Ask your assistant real questions in a preview. Check what it says before any visitor sees it.",
   },
   {
     icon: CODE_ICON,

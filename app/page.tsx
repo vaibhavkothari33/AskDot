@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Dot } from "@/components/brand/dot";
 import { Crowd } from "@/components/marketing/crowd";
+import { CtaNote } from "@/components/marketing/cta-note";
 import { PixelSky } from "@/components/marketing/pixel-sky";
 import { OrbitHero } from "@/components/marketing/orbit/orbit-hero";
 import { FAQ_ITEMS, Faq } from "@/components/marketing/faq";
@@ -94,7 +95,7 @@ export default function Home() {
             <Reveal delay={100}>
               <BentoCard
                 title="Your website answers instead"
-                body="Visitors get an instant answer from your own content, and see the page it came from."
+                body="Visitors get an instant answer from your own content, at any hour."
               >
                 <AnswerMock />
               </BentoCard>
@@ -151,7 +152,7 @@ export default function Home() {
         <Interlude
           flip
           art={<Dot pose="thinking" className="w-40 shrink-0 sm:w-52" />}
-          title="Dot reads it once."
+          title={`${productConfig.name} reads it once.`}
           muted="Then you stop repeating yourself."
         />
 
@@ -162,7 +163,7 @@ export default function Home() {
               eyebrow="03 · Trust"
               title="Honest answers."
               muted="Even when unsure."
-              body="If your content doesn't cover a question, the assistant says so and shows your fallback message, such as your phone number. It doesn't guess."
+              body="If your content doesn't cover a question, the assistant says so and shows your fallback message, such as your phone number. It doesn't guess, and every answer it does give shows its source."
             />
           </Reveal>
           <BentoGrid>
@@ -251,6 +252,12 @@ export default function Home() {
               <SnippetWindow />
             </BentoWide>
           </Reveal>
+          <div className="mt-10 flex flex-col items-center gap-3 text-center">
+            <Link href="/login" className={buttonVariants()}>
+              Build your assistant free
+            </Link>
+            <CtaNote />
+          </div>
         </section>
 
         {/* FAQ */}
@@ -280,8 +287,9 @@ export default function Home() {
                     subtitle="Answer them in minutes."
                   />
                   <Link href="/login" className={`${buttonVariants()} mt-8`}>
-                    Get started with Google
+                    Build your assistant free
                   </Link>
+                  <CtaNote className="mt-3" />
                 </div>
               </div>
             </div>

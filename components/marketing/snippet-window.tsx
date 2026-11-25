@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { installSnippet, widgetBaseUrl } from "@/lib/widget-snippet";
 
-const SNIPPET = `<script
-  src="https://YOUR_WIDGET_CDN/widget.js"
-  data-bot-id="bot_a1b2c3d4e5"
-  async
-></script>`;
+const BASE = widgetBaseUrl({
+  widgetUrl: process.env.NEXT_PUBLIC_WIDGET_URL,
+  appUrl: process.env.NEXT_PUBLIC_APP_URL,
+});
+/** The bot ID is a made-up example: owners copy theirs from the Install tab. */
+const SNIPPET = installSnippet("YOUR_BOT_ID", BASE);
 
 /** The install snippet in a small code window, with a copy button. Colours are fixed (it is a dark window in both themes). */
 export function SnippetWindow() {
@@ -55,12 +57,10 @@ export function SnippetWindow() {
           <span className="text-[#7aa8ff]">&lt;script</span>
           {"\n  "}
           <span className="text-[#e9c9a8]">src</span>=
-          <span className="text-[#8fd1a4]">
-            &quot;https://YOUR_WIDGET_CDN/widget.js&quot;
-          </span>
+          <span className="text-[#8fd1a4]">&quot;{BASE}/widget.js&quot;</span>
           {"\n  "}
           <span className="text-[#e9c9a8]">data-bot-id</span>=
-          <span className="text-[#8fd1a4]">&quot;bot_a1b2c3d4e5&quot;</span>
+          <span className="text-[#8fd1a4]">&quot;YOUR_BOT_ID&quot;</span>
           {"\n  "}
           <span className="text-[#e9c9a8]">async</span>
           {"\n"}

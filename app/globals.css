@@ -235,3 +235,30 @@ body {
     opacity: 1;
   }
 }
+
+/* Dot pointing at the sign-in button: a gentle bob, and three arrows lighting up in turn. */
+@media (prefers-reduced-motion: no-preference) {
+  .signin-bob {
+    animation: signin-bob 2.4s ease-in-out infinite;
+  }
+  .signin-arrow {
+    animation: signin-arrow 1.2s ease-in-out infinite both;
+  }
+}
+
+@keyframes signin-bob {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes signin-arrow {
+  0%,
+  70%,
+  100% {
+    opacity: 0.2;
+  }
+  35% {
+    opacity: 1;
+  }
+}

@@ -47,12 +47,15 @@ export function GoogleButton() {
   return (
     <div className="space-y-3">
       <Button
-        variant="outline"
         className="h-12 w-full text-[15px] transition-[transform,background-color] duration-300 hover:-translate-y-px active:translate-y-0"
         loading={loading}
         onClick={signIn}
       >
-        {!loading && <GoogleMark />}
+        {!loading && (
+          <span className="flex size-6 items-center justify-center rounded-full bg-white">
+            <GoogleMark />
+          </span>
+        )}
         Continue with Google
       </Button>
       {error && (

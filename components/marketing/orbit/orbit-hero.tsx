@@ -14,6 +14,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { CtaNote } from "@/components/marketing/cta-note";
 import { AssembleHeadline } from "./assemble-headline";
 import { BookFaces, Glyph, bookVars } from "./book-faces";
 import {
@@ -712,7 +713,9 @@ export function OrbitHero({ productName }: Props) {
               : undefined
           }
         >
-          <Badge className="bg-surface pointer-events-auto">Early access</Badge>
+          {/* <Badge className="bg-surface pointer-events-auto">
+            For bakeries, clinics, shops and portfolios
+          </Badge> */}
           <AssembleHeadline
             mini={
               <MiniBook
@@ -725,9 +728,9 @@ export function OrbitHero({ productName }: Props) {
           />
 
           <Collapse hidden={mode === "grid"}>
-            <p className="text-muted-foreground mt-5 max-w-md text-sm text-pretty sm:text-base">
-              {productName} reads your pages, PDFs and FAQs, then answers your customers
-              on your site and shows where each answer came from.
+            <p className="text-muted-foreground mt-5 max-w-[17rem] text-sm text-pretty sm:max-w-md sm:text-base">
+              Your website answers customer questions from your own content, shows its
+              source, and says so when it doesn&rsquo;t know.
             </p>
 
             {/* try it: search the sample sources */}
@@ -820,13 +823,14 @@ export function OrbitHero({ productName }: Props) {
 
           <div className="pointer-events-auto mt-6 flex flex-wrap justify-center gap-3">
             <Link href="/login" className={buttonVariants()}>
-              Get started with Google
+              Build your assistant free
               <ArrowRight className="size-4" aria-hidden />
             </Link>
             <a href="#preview" className={buttonVariants({ variant: "outline" })}>
               See how it looks
             </a>
           </div>
+          <CtaNote className="mt-3" />
         </div>
       </div>
 

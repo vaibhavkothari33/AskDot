@@ -51,6 +51,18 @@ export async function insertAssistant(
   return data as Assistant;
 }
 
+/** Ids oldest first: used to settle two creations that raced past the limit check. */
+export async function listAssistantIdsByAge(db: SupabaseClient, workspaceId: string) {
+  const { data, error } = await db
+    .from("assistants")
+    .select("id")
+    .eq("workspace_id", workspaceId)
+    .order("created_at", { ascending: true })
+    .order("id", { ascending: true });
+  if (error) throw error;
+  return (data ?? []).map((r) => String(r.id));
+}
+
 export async function patchAssistant(
   db: SupabaseClient,
   workspaceId: string,

@@ -4,10 +4,15 @@ import type { WorkspaceContext } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logger } from "@/lib/logger";
 import { listAssistantStoragePaths } from "@/server/repositories/knowledge";
-import { assertCanCreateAssistant } from "@/server/services/plans";
+import {
+  assertCanCreateAssistant,
+  assistantLimitFor,
+  assistantLimitReached,
+} from "@/server/services/plans";
 import {
   getAssistant,
   insertAssistant,
+  listAssistantIdsByAge,
   listAssistants,
   patchAssistant,
   removeAssistant,
@@ -38,9 +43,24 @@ export async function getAssistantOrThrow(ctx: Ctx, id: string) {
   return a;
 }
 
-export async function createAssistantForWorkspace(ctx: Ctx, input: CreateAssistantInput) {
-  await assertCanCreateAssistant(ctx); // plan limit
-  return insertAssistant(createAdminClient(), ctx.workspace.id, input);
+export async function createAssistantForWorkspace(
+  ctx: Ctx & Pick<WorkspaceContext, "user">,
+  input: CreateAssistantInput,
+) {
+  const limit = await assertCanCreateAssistant(ctx); // plan limit
+  const admin = createAdminClient();
+  const created = await insertAssistant(admin, ctx.workspace.id, input);
+
+  // Requests sent at the same moment can all pass the check above. Look again now that the row
+  // exists, and withdraw it if it landed beyond the limit.
+  if (Number.isFinite(limit)) {
+    const ids = await listAssistantIdsByAge(admin, ctx.workspace.id);
+    if (ids.indexOf(created.id) >= limit) {
+      await removeAssistant(admin, ctx.workspace.id, created.id);
+      throw assistantLimitReached(limit, (await assistantLimitFor(ctx)).plan.name);
+    }
+  }
+  return created;
 }
 
 export async function updateAssistantForWorkspace(

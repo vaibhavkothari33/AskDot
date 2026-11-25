@@ -66,6 +66,7 @@ Real customers rarely use their full quota, so actual margins will be higher.
 
 - **Free** is large enough to test a real assistant on a real site, and small enough that free users cost cents.
 - **Starter** targets a single small business: three assistants and 1,000 answers cover most small sites.
+- **Hard cap (current):** no account may have more than 2 assistants whatever its plan, except admins (`ADMIN_EMAILS`), who are not limited. Change `MAX_ASSISTANTS_PER_ACCOUNT` in `lib/plans.ts` before selling a plan that promises more.
 - **Growth** is the main plan. The step from Starter is the right price to remove the branding and get longer history.
 - **Scale** is for busy sites or agencies, with enough headroom to keep the worst-case margin near 60%.
 - Pricing per **answer** keeps us honest: the cost that grows is exactly the thing that is metered.

@@ -3,7 +3,9 @@ import { Dot } from "@/components/brand/dot";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { AllowanceBanner, PlanSummary } from "@/components/usage/plan-summary";
 import { UsageOverviewView } from "@/components/usage/usage-overview";
+import { isAdminAccount } from "@/lib/auth/is-admin";
 import { requireWorkspaceContext } from "@/lib/auth/session";
+import { assistantLimit } from "@/lib/plans";
 import { countAssistants } from "@/server/repositories/subscriptions";
 import { getPlanState } from "@/server/services/plans";
 import { getUsageOverview } from "@/server/services/usage";
@@ -27,7 +29,11 @@ export default async function UsagePage() {
       />
       <AllowanceBanner state={plan} />
       <div className="mb-8">
-        <PlanSummary state={plan} assistantsUsed={assistants} />
+        <PlanSummary
+          state={plan}
+          assistantsUsed={assistants}
+          assistantsLimit={assistantLimit(plan.plan, isAdminAccount(ctx.user))}
+        />
       </div>
       <UsageOverviewView usage={usage} />
     </>

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { dotArt, dotMonoSvg, dotSvg, runs, type DotPose } from "@/lib/dot";
 
-const POSES: DotPose[] = ["neutral", "blink", "thinking", "puzzled", "wave"];
+const POSES: DotPose[] = ["neutral", "blink", "thinking", "puzzled", "wave", "point"];
 
 describe("Dot", () => {
   it("is a square icon with every row the same width", () => {

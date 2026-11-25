@@ -8,7 +8,7 @@
 
 export const DOT_COLORS = { k: "#171717", b: "#3978f6", w: "#ffffff" };
 
-export type DotPose = "neutral" | "blink" | "thinking" | "puzzled" | "wave";
+export type DotPose = "neutral" | "blink" | "thinking" | "puzzled" | "wave" | "point";
 
 /** First and last filled column of each body row, on a 14 x 14 grid. The tail is bottom left. */
 const BODY: [number, number][] = [
@@ -52,6 +52,11 @@ const EYES: Record<DotPose, Rect[]> = {
     [4, 3, 2, 5],
     [8, 3, 2, 5],
   ],
+  // looking towards what it points at
+  point: [
+    [6, 3, 2, 5],
+    [10, 3, 2, 5],
+  ],
 };
 
 /** Extra blue pixels around the body, in canvas coordinates of the larger drawing. */
@@ -70,6 +75,11 @@ const EXTRAS: Partial<Record<DotPose, Rect[]>> = {
   wave: [
     [17, 5, 2, 3],
     [16, 8, 1, 2],
+  ],
+  // an arm reaching out to the right, with one finger further than the hand
+  point: [
+    [15, 11, 3, 2],
+    [18, 11, 2, 1],
   ],
 };
 

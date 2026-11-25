@@ -11,7 +11,15 @@ export const FAQ_ITEMS = [
   },
   {
     q: "Will it make things up?",
-    a: "It answers from your content and shows where each answer came from. When the answer isn't there, it shows your fallback message instead of guessing.",
+    a: "It answers only from your content. When the answer isn't there, it shows your fallback message instead of guessing.",
+  },
+  {
+    q: "What does it cost?",
+    a: "There is a free plan with one assistant and 150 answers a month. No card is needed.",
+  },
+  {
+    q: "Is my content used to train AI?",
+    a: "No. We don't train any AI model on your content. It is used only to answer questions for your assistant.",
   },
   {
     q: "Where can I use it?",

@@ -205,7 +205,11 @@ export function InstallPanel({
         </pre>
         <p className="text-muted-foreground mt-3 text-xs">
           Works on any website. No framework is needed, and the chat never touches your
-          page&apos;s styles.
+          page&apos;s styles.{" "}
+          <Link href="/docs" target="_blank" className="underline">
+            Step-by-step guides for Next.js, React and more
+          </Link>
+          .
         </p>
       </Card>
 

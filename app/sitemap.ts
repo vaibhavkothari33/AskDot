@@ -6,5 +6,8 @@ import { siteUrl } from "@/lib/seo";
  * `lastModified` is left out rather than faked: a wrong date teaches crawlers to ignore it.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: `${siteUrl()}/`, changeFrequency: "weekly", priority: 1 }];
+  return [
+    { url: `${siteUrl()}/`, changeFrequency: "weekly", priority: 1 },
+    { url: `${siteUrl()}/docs`, changeFrequency: "monthly", priority: 0.7 },
+  ];
 }

@@ -211,3 +211,7 @@ The full review, findings and checklist are in `docs/security.md`. Code changes:
 ## Landing page: who it is for, and the interlude
 
 `components/marketing/use-cases.tsx` shows three illustrative examples (restaurant, clinic, online shop), each with a pixel sky drawn in SVG, a list of sample answers and a status line. `interlude.tsx` is one pixel drawing with one sentence. The pixel art and its palette live in `components/ui/pixel-art.tsx`, shared with the headline animation. The page lists no third-party platforms or integrations, because none has been tested or built.
+
+## Install guide (`/docs`)
+
+`lib/install-guide.ts` holds the instructions once; the `/docs` page, the "Copy for agent" button and `/docs/install.md` (plain Markdown for agents) are all built from it. A pasted bot ID is used only if it has the real `bot_` format, so nothing else can be written into code people copy. The behaviour it describes comes from `widget/src/boot.ts`; change both together. Site builders are described generically and have not been tested. Logo files for Claude and Codex are in `public/logos/` (see the note there about trademarks).

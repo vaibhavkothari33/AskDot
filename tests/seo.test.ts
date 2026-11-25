@@ -106,8 +106,8 @@ describe("robots.txt", () => {
 describe("sitemap.xml", () => {
   const entries = sitemap();
 
-  it("lists the landing page and not the private or sign-in pages", () => {
-    expect(entries.map((e) => new URL(e.url).pathname)).toEqual(["/"]);
+  it("lists the public pages and not the private or sign-in pages", () => {
+    expect(entries.map((e) => new URL(e.url).pathname)).toEqual(["/", "/docs"]);
     for (const e of entries)
       expect(e.url).not.toMatch(/dashboard|admin|onboarding|login|api/);
   });

@@ -20,19 +20,19 @@ export function SiteFooter({ className }: { className?: string }) {
           <p className="text-muted-foreground mb-3">Product</p>
           <ul className="-my-1">
             <li>
-              <a href="#preview" className="inline-block py-2 hover:underline">
+              <Link href="/#preview" className="inline-block py-2 hover:underline">
                 Preview
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="#how-it-works" className="inline-block py-2 hover:underline">
+              <Link href="/#how-it-works" className="inline-block py-2 hover:underline">
                 How it works
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="#install" className="inline-block py-2 hover:underline">
-                Install
-              </a>
+              <Link href="/docs" className="inline-block py-2 hover:underline">
+                Install guide
+              </Link>
             </li>
           </ul>
         </nav>

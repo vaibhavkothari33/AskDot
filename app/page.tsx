@@ -21,6 +21,8 @@ import {
   WebsiteMock,
   WrittenMock,
 } from "@/components/marketing/feature-mocks";
+import { Interlude } from "@/components/marketing/interlude";
+import { UseCases } from "@/components/marketing/use-cases";
 import { Reveal } from "@/components/motion/reveal";
 import { SectionHeading } from "@/components/marketing/section-heading";
 import { SiteFooter } from "@/components/marketing/site-footer";
@@ -203,6 +205,20 @@ export default function Home() {
             </Reveal>
           </BentoGrid>
         </section>
+
+        {/* Who it is for */}
+        <section className={section}>
+          <Reveal>
+            <SplitHeading
+              title="Made for your"
+              muted="kind of business."
+              body="Whatever customers keep asking you, teach it once. These are examples of what an assistant can answer."
+            />
+          </Reveal>
+          <UseCases />
+        </section>
+
+        <Interlude />
 
         {/* How it works + install */}
         <section id="how-it-works" className={section}>

@@ -207,3 +207,7 @@ The full review, findings and checklist are in `docs/security.md`. Code changes:
 - Reduced motion: no drift, bobbing, cursor tilt or intro; layouts jump rather than spring. The loop pauses when the hero is off screen or the tab is hidden.
 - Accessibility: every book is a real button (Enter opens it), the detail view moves focus to its close button, Escape and the arrow keys work, and the search is a labelled combobox.
 - Limits: the hero is a demonstration with fixed sample data. It does not call the backend.
+
+## Landing page: who it is for, and the interlude
+
+`components/marketing/use-cases.tsx` shows three illustrative examples (restaurant, clinic, online shop), each with a pixel sky drawn in SVG, a list of sample answers and a status line. `interlude.tsx` is one pixel drawing with one sentence. The pixel art and its palette live in `components/ui/pixel-art.tsx`, shared with the headline animation. The page lists no third-party platforms or integrations, because none has been tested or built.

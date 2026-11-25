@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { PIXEL_ICONS, PixelRects } from "@/components/ui/pixel-art";
 import { cn } from "@/lib/utils";
 import { styles } from "./styles";
 
@@ -76,101 +77,6 @@ const DEATH: number[] = Array.from({ length: ICON_COUNT }, (_, k) => {
 
 // ---------------------------------------------------------------- pixel icons
 
-const PALETTE: Record<string, string> = {
-  k: "currentColor",
-  b: "var(--primary)",
-  w: "#ffffff",
-  p: "#e9c9a8",
-};
-
-/** 9 x 9 pixel art. `.` is empty. */
-const ICONS: string[][] = [
-  // chat bubble
-  [
-    ".kkkkkkk.",
-    "kbbbbbbbk",
-    "kbwbwbwbk",
-    "kbbbbbbbk",
-    "kbwwwbbbk",
-    ".kkkkkkk.",
-    "..kbk....",
-    "...k.....",
-    ".........",
-  ],
-  // document
-  [
-    ".kkkkkk..",
-    ".kwwwwwk.",
-    ".kwbbbwk.",
-    ".kwwwwwk.",
-    ".kwbbbwk.",
-    ".kwwwwwk.",
-    ".kwbbwwk.",
-    ".kkkkkkk.",
-    ".........",
-  ],
-  // globe
-  [
-    "..kkkkk..",
-    ".kbbwbbk.",
-    "kbwbbbwbk",
-    "kwwwwwwwk",
-    "kbwbbbwbk",
-    "kbbwbwbbk",
-    ".kbbwbbk.",
-    "..kkkkk..",
-    ".........",
-  ],
-  // mail
-  [
-    ".........",
-    "kkkkkkkkk",
-    "kkwwwwwkk",
-    "kwkwwwkwk",
-    "kwwkwkwwk",
-    "kwwwkwwwk",
-    "kwwwwwwwk",
-    "kkkkkkkkk",
-    ".........",
-  ],
-  // clock
-  [
-    "..kkkkk..",
-    ".kwwwwwk.",
-    "kwwwkwwwk",
-    "kwwwkwwwk",
-    "kwwwkkkwk",
-    "kwwwwwwwk",
-    ".kwwwwwk.",
-    "..kkkkk..",
-    ".........",
-  ],
-  // spark
-  [
-    "....p....",
-    "....p....",
-    "...kpk...",
-    "ppkpppkpp",
-    "...kpk...",
-    "....p....",
-    "....p....",
-    ".........",
-    ".........",
-  ],
-  // tick
-  [
-    ".........",
-    ".kkkkkkk.",
-    ".kbbbbbk.",
-    ".kbbbbwk.",
-    ".kwbbwbk.",
-    ".kbwwbbk.",
-    ".kbbwbbk.",
-    ".kkkkkkk.",
-    ".........",
-  ],
-];
-
 function PixelIcon({
   art,
   index,
@@ -195,20 +101,7 @@ function PixelIcon({
       data-dying={dying}
       style={{ "--x": `${x.toFixed(2)}px`, "--k": index } as CSSProperties}
     >
-      {art.flatMap((row, y) =>
-        [...row].map((c, xx) =>
-          c === "." ? null : (
-            <rect
-              key={`${xx}-${y}`}
-              x={xx}
-              y={y}
-              width="1.02"
-              height="1.02"
-              fill={PALETTE[c]}
-            />
-          ),
-        ),
-      )}
+      <PixelRects art={art} />
     </svg>
   );
 }
@@ -377,7 +270,7 @@ export function AssembleHeadline({ mini }: Props) {
 
                 {metrics &&
                   !settled &&
-                  ICONS.map((art, k) => {
+                  PIXEL_ICONS.map((art, k) => {
                     const alive = k >= ICON_COUNT - left;
                     const dyingNow = !alive && revealed - DEATH[k]! < DYING_WINDOW;
                     if (!alive && !dyingNow) return null;

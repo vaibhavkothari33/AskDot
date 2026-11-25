@@ -35,7 +35,7 @@ The app sends people back to `<your address>/auth/callback` after Google sign-in
 
 Nothing else in Supabase changes: **Authentication, Providers, Google** keeps its own callback (`https://<project-ref>.supabase.co/auth/v1/callback`), there is no CORS setting to touch (the browser never calls the database for data), and the storage bucket stays private.
 
-If this is the same Supabase project you use locally, the database is already set up. If it is a new project, run migrations `0001` to `0010` in order, and the tests in `supabase/tests`.
+If this is the same Supabase project you use locally, the database is already set up. If it is a new project, run migrations `0001` to `0011` in order, and the tests in `supabase/tests`.
 
 ## 3. Google Cloud: OAuth client
 

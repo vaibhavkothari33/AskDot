@@ -64,7 +64,7 @@ Severity is the impact if exploited, not how likely it is.
 - `CLIENT_IP_HEADER` is set correctly for your host (empty on Vercel).
 - `ADMIN_EMAILS` lists only the people who need it.
 - Supabase: Google is the only provider, redirect URLs list only your real domain, the Email provider is off.
-- Migrations `0001` to `0010` have run and every `supabase/tests/rls*.sql` prints only `PASS` lines.
+- Migrations `0001` to `0011` have run and every `supabase/tests/rls*.sql` prints only `PASS` lines.
 - The Supabase service-role key exists only in server environment settings.
 
 ## How to re-check

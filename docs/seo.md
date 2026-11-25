@@ -4,7 +4,7 @@ What is in place, how to check it, and what you must configure before launch.
 
 ## Before launch (required)
 
-Set `NEXT_PUBLIC_APP_URL` to the real public address, for example `https://pebble.example`, with no path. Canonical links, `robots.txt`, `sitemap.xml` and the social preview address are all built from it. If it is missing they point at `http://localhost:3000`, which is wrong for search engines. Rebuild after changing it (it is read at build time).
+Set `NEXT_PUBLIC_APP_URL` to the real public address, for example `https://askdot.example`, with no path. Canonical links, `robots.txt`, `sitemap.xml` and the social preview address are all built from it. If it is missing they point at `http://localhost:3000`, which is wrong for search engines. Rebuild after changing it (it is read at build time).
 
 ## What search engines get
 

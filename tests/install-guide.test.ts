@@ -6,7 +6,7 @@ import {
   safeBotId,
 } from "@/lib/install-guide";
 
-const BASE = "https://pebble.example";
+const BASE = "https://askdot.example";
 const BOT = "bot_3f9a1c27d4e85b6a0c12";
 
 describe("safeBotId", () => {

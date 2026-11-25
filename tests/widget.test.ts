@@ -26,7 +26,7 @@ const config = (over: Partial<PublicWidgetConfig> = {}): PublicWidgetConfig => (
   welcomeMessage: "Hi! Ask me anything.",
   placeholder: "Type your question…",
   suggestedQuestions: [],
-  poweredBy: { name: "Pebble", url: "https://pebble.example" },
+  poweredBy: { name: "Askdot", url: "https://askdot.example" },
   ...over,
 });
 
@@ -232,14 +232,14 @@ describe("mountWidget: structure and appearance", () => {
   it("shows 'Powered by' with a safe link, or nothing when branding is off or the URL is unsafe", () => {
     const on = mount();
     const a = on.q<HTMLAnchorElement>(".brand a");
-    expect(a.href).toBe("https://pebble.example/");
+    expect(a.href).toBe("https://askdot.example/");
     expect(a.rel).toContain("noopener");
 
     expect(mount({ poweredBy: null }).root.querySelector(".brand")).toBeNull();
 
-    const unsafe = mount({ poweredBy: { name: "Pebble", url: "javascript:alert(1)" } });
+    const unsafe = mount({ poweredBy: { name: "Askdot", url: "javascript:alert(1)" } });
     expect(unsafe.root.querySelector(".brand a")).toBeNull();
-    expect(unsafe.q(".brand").textContent).toContain("Pebble");
+    expect(unsafe.q(".brand").textContent).toContain("Askdot");
   });
 
   it("can start open (for demos) and supports inline placement for the dashboard preview", () => {
@@ -601,7 +601,7 @@ describe("boot", () => {
       .mockResolvedValue(
         new Response(JSON.stringify({ data: config(over) }), { status: 200 }),
       );
-  const hostEls = () => document.querySelectorAll("[data-pebble-widget]");
+  const hostEls = () => document.querySelectorAll("[data-askdot-widget]");
 
   it("does nothing without a bot id", async () => {
     const s = document.createElement("script");
@@ -648,7 +648,7 @@ describe("boot", () => {
     });
     expect(
       document
-        .querySelector("[data-pebble-widget]")!
+        .querySelector("[data-askdot-widget]")!
         .shadowRoot!.querySelector(".panel")!
         .classList.contains("open"),
     ).toBe(true);
@@ -725,7 +725,7 @@ describe("visitor id", () => {
 
   it("replaces a corrupted stored value", () => {
     const s = memory();
-    s.setItem("pebble_visitor_id", "<script>alert(1)</script>");
+    s.setItem("askdot_visitor_id", "<script>alert(1)</script>");
     const id = getVisitorId(s);
     expect(id).toMatch(/^[0-9a-f-]{36}$/);
   });

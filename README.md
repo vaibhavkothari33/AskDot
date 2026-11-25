@@ -4,7 +4,7 @@
 
 Businesses sign up, teach an assistant about their business, and paste **one line of code** on their website. Visitors then get instant, accurate answers from a chat window, with a source shown for every answer. When the assistant doesn't know, it says so and shows the owner's own fallback message instead of guessing.
 
-The product name is provisional. It is set in one place (`NEXT_PUBLIC_PRODUCT_NAME`) and defaults to "Assistly".
+The product is called Askdot. The name is set in one place (`NEXT_PUBLIC_PRODUCT_NAME`) and defaults to "Askdot".
 
 ## What it does
 

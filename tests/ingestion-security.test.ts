@@ -118,11 +118,11 @@ Disallow: /private/
 Allow: /private/public.html
 Disallow: /*.pdf$
 
-User-agent: PebbleBot
+User-agent: AskdotBot
 Disallow: /secret
 `;
   it("prefers a group that names our token", () => {
-    const rules = parseRobots(txt, "PebbleBot");
+    const rules = parseRobots(txt, "AskdotBot");
     expect(isAllowedByRobots(rules, "/secret/page")).toBe(false);
     expect(isAllowedByRobots(rules, "/private/x")).toBe(true); // the * group does not apply
   });

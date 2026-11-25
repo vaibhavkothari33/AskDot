@@ -1,5 +1,6 @@
 "use client";
 
+import { productConfig } from "@/lib/config";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -58,7 +59,7 @@ export function AppearanceEditor({
     welcomeMessage: c.welcome_message.trim() || "Hi! Ask me anything.",
     placeholder: c.input_placeholder.trim() || "Type your question…",
     suggestedQuestions: c.suggested_questions.map((q) => q.trim()).filter(Boolean),
-    poweredBy: c.show_branding ? { name: "Pebble", url: "/" } : null,
+    poweredBy: c.show_branding ? { name: productConfig.name, url: "/" } : null,
   };
 
   async function save(e: React.FormEvent) {

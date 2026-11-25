@@ -2,8 +2,8 @@ import { createApi, fetchConfig, WidgetHttpError } from "./api";
 import { mountWidget, type WidgetHandle } from "./ui";
 import { randomUuid } from "./uuid";
 
-const VISITOR_KEY = "pebble_visitor_id";
-const HOST_ATTR = "data-pebble-widget";
+const VISITOR_KEY = "askdot_visitor_id";
+const HOST_ATTR = "data-askdot-widget";
 
 function safeStorage(win: Window | undefined): Storage | null {
   try {

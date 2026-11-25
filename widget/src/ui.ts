@@ -68,7 +68,7 @@ export function mountWidget(opts: MountOptions): WidgetHandle {
   style.textContent = CSS;
 
   // ----- panel -----
-  const panelId = `pebble-panel-${Math.random().toString(36).slice(2, 8)}`;
+  const panelId = `askdot-panel-${Math.random().toString(36).slice(2, 8)}`;
   const panel = el("div", "panel");
   panel.id = panelId;
   panel.setAttribute("role", "dialog");

@@ -6,11 +6,11 @@ import { PRIVATE_ROBOTS, SEO, jsonLdScript, landingJsonLd, siteUrl } from "@/lib
 
 describe("siteUrl", () => {
   it("is the origin only: no path, no trailing slash", () => {
-    expect(siteUrl("https://pebble.example/")).toBe("https://pebble.example");
-    expect(siteUrl("https://pebble.example/some/path?x=1")).toBe(
-      "https://pebble.example",
+    expect(siteUrl("https://askdot.example/")).toBe("https://askdot.example");
+    expect(siteUrl("https://askdot.example/some/path?x=1")).toBe(
+      "https://askdot.example",
     );
-    expect(siteUrl("  https://pebble.example  ")).toBe("https://pebble.example");
+    expect(siteUrl("  https://askdot.example  ")).toBe("https://askdot.example");
   });
 
   it("falls back to localhost when unset or invalid, instead of crashing the build", () => {
@@ -47,7 +47,7 @@ describe("jsonLdScript", () => {
 
 describe("landing structured data", () => {
   const qa = FAQ_ITEMS.map(({ q, a }) => ({ q, a }));
-  const data = landingJsonLd(qa, "https://pebble.example");
+  const data = landingJsonLd(qa, "https://askdot.example");
   const byType = (t: string) =>
     data["@graph"].find((n) => n["@type"] === t) as Record<string, unknown>;
 
@@ -61,8 +61,8 @@ describe("landing structured data", () => {
   });
 
   it("uses the public address for its ids and urls", () => {
-    expect(byType("WebSite").url).toBe("https://pebble.example/");
-    expect(byType("SoftwareApplication")["@id"]).toBe("https://pebble.example/#software");
+    expect(byType("WebSite").url).toBe("https://askdot.example/");
+    expect(byType("SoftwareApplication")["@id"]).toBe("https://askdot.example/#software");
   });
 
   it("lists exactly the questions that are visible on the page", () => {

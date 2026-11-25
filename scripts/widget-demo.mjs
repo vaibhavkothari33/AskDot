@@ -35,7 +35,7 @@ const config = {
   welcomeMessage: "Hi! Ask us about cakes, orders and delivery.",
   placeholder: "Type your question…",
   suggestedQuestions: ["Do you deliver on Sundays?", "Gluten-free cakes?"],
-  poweredBy: { name: "Pebble", url: "https://example.com" },
+  poweredBy: { name: "Askdot", url: "https://example.com" },
 };
 
 const conversations = new Map(); // id -> { visitor, count }

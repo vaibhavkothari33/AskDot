@@ -141,7 +141,7 @@ npm run build
 | ------------------------------------------ | --------------- | ------------------------------------------------------------------ |
 | `NEXT_PUBLIC_APP_URL`                      | Yes             | `http://localhost:3000` locally                                    |
 | `NEXT_PUBLIC_WIDGET_URL`                   | No              | Where `widget.js` is served from. Empty means the app itself       |
-| `NEXT_PUBLIC_PRODUCT_NAME`                 | No              | Display name. Defaults to "Assistly"                               |
+| `NEXT_PUBLIC_PRODUCT_NAME`                 | No              | Display name. Defaults to "Askdot"                                 |
 | `NEXT_PUBLIC_SUPABASE_URL`                 | Yes             | Base project URL only                                              |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY`            | Yes             | Safe for browsers                                                  |
 | `SUPABASE_SERVICE_ROLE_KEY`                | Yes             | Server only, never expose                                          |

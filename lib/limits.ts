@@ -15,7 +15,7 @@ export const LIMITS = {
     timeoutMs: 15_000,
     maxRedirects: 3,
     maxBytes: 3 * 1024 * 1024,
-    userAgentToken: "PebbleBot",
+    userAgentToken: "AskdotBot",
   },
   /**
    * Smaller chunks keep one topic each, which makes short questions match them better.

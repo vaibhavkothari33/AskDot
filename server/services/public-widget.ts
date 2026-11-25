@@ -18,6 +18,7 @@ import {
   type PreparedChat,
 } from "@/server/services/chat";
 import { PLANS } from "@/lib/plans";
+import { isWorkspaceBanned } from "@/server/repositories/moderation";
 import { getPlanFor } from "@/server/services/plans";
 import type { Assistant } from "@/types/assistant";
 
@@ -43,6 +44,8 @@ export interface PublicStore {
   ): Promise<repo.RateLimitResult>;
   /** Messages per day one assistant may answer on this workspace's plan. */
   dailyCapFor(workspaceId: string): Promise<number>;
+  /** True when an admin has suspended the workspace: its widget stops everywhere. */
+  isSuspended(workspaceId: string): Promise<boolean>;
 }
 
 export interface PublicDeps {
@@ -63,6 +66,7 @@ export function defaultPublicDeps(): PublicDeps {
       createConversation: (s, v) => repo.createWidgetConversation(admin, s, v),
       getConversation: (id) => repo.getWidgetConversation(admin, id),
       rateLimit: (k, l, w) => repo.checkRateLimit(admin, k, l, w),
+      isSuspended: (workspaceId) => isWorkspaceBanned(admin, workspaceId),
       dailyCapFor: async (workspaceId) => {
         try {
           return (await getPlanFor(admin, workspaceId)).dailyPerAssistant;
@@ -117,8 +121,11 @@ async function requireAllowedOrigin(
   cors.allowedOrigin = origin;
 }
 
-function requirePublished(bot: Assistant) {
-  if (bot.status !== "published") throw new AppError("forbidden", UNAVAILABLE);
+/** Published, and its account has not been suspended. */
+async function requireLive(deps: PublicDeps, bot: Assistant) {
+  if (bot.status !== "published" || (await deps.store.isSuspended(bot.workspace_id))) {
+    throw new AppError("forbidden", UNAVAILABLE);
+  }
 }
 
 async function enforce(
@@ -167,7 +174,8 @@ export async function getPublicConfig(
   const row = await deps.store.widgetConfig(bot.workspace_id, bot.id);
   const c = row ?? DEFAULT_WIDGET;
   return {
-    available: bot.status === "published",
+    available:
+      bot.status === "published" && !(await deps.store.isSuspended(bot.workspace_id)),
     title: c.title,
     accentColor: c.accent_color,
     position: c.position,
@@ -189,7 +197,7 @@ export async function startPublicConversation(
 ): Promise<{ conversationId: string }> {
   const bot = await botByPublicId(deps, args.publicId);
   await requireAllowedOrigin(deps, bot, args.origin, cors);
-  requirePublished(bot);
+  await requireLive(deps, bot);
 
   await enforce(
     deps,
@@ -256,7 +264,7 @@ export async function preparePublicMessage(
   }
 
   await requireAllowedOrigin(deps, bot, args.origin, cors);
-  requirePublished(bot);
+  await requireLive(deps, bot);
 
   const visitorKey = `visitor:${bot.id}:${args.visitorId}`;
   await enforce(

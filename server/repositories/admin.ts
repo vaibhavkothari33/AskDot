@@ -14,6 +14,12 @@ export interface AdminWorkspaceRow {
   sources: number;
   answersMonth: number;
   costMonth: number;
+  ownerName: string | null;
+  lastSignInAt: string | null;
+  answersDay: number;
+  conversationsDay: number;
+  bannedAt: string | null;
+  banReason: string | null;
 }
 
 export interface AdminTotals {
@@ -28,16 +34,22 @@ export interface AdminTotals {
 type Raw = Record<string, string | number | null>;
 
 /** Service-role only: the SQL functions are not callable by browsers. */
-export async function adminWorkspaces(
+export async function adminAccounts(
   admin: SupabaseClient,
-  monthStart: Date,
-  limit: number,
-  offset: number,
+  args: {
+    monthStart: Date;
+    dayStart: Date;
+    limit: number;
+    offset: number;
+    search: string | null;
+  },
 ): Promise<{ rows: AdminWorkspaceRow[]; total: number }> {
-  const { data, error } = await admin.rpc("admin_workspaces", {
-    p_month_start: monthStart.toISOString(),
-    p_limit: limit,
-    p_offset: offset,
+  const { data, error } = await admin.rpc("admin_accounts", {
+    p_month_start: args.monthStart.toISOString(),
+    p_day_start: args.dayStart.toISOString(),
+    p_limit: args.limit,
+    p_offset: args.offset,
+    p_search: args.search,
   });
   if (error) throw error;
   const rows = (data ?? []) as Raw[];
@@ -49,13 +61,19 @@ export async function adminWorkspaces(
       name: String(r.name),
       createdAt: String(r.created_at),
       ownerEmail: str(r.owner_email),
+      ownerName: str(r.owner_name),
+      lastSignInAt: str(r.last_sign_in_at),
       plan: str(r.plan),
       status: str(r.status),
       periodEnd: str(r.period_end),
       assistants: Number(r.assistants),
       sources: Number(r.sources),
       answersMonth: Number(r.answers_month),
+      answersDay: Number(r.answers_day),
+      conversationsDay: Number(r.conversations_day),
       costMonth: Number(r.cost_month),
+      bannedAt: str(r.banned_at),
+      banReason: str(r.ban_reason),
     })),
   };
 }

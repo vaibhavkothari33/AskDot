@@ -70,3 +70,7 @@ Severity is the impact if exploited, not how likely it is.
 ## How to re-check
 
 Run these in the Supabase SQL editor (all roll back): `supabase/tests/rls.sql`, `rls_knowledge.sql`, `rls_chat.sql`, `rls_widget.sql`, `rls_usage.sql`, `rls_subscriptions.sql`, `rls_hardening.sql`, `rls_admin.sql`. Application-side checks run with `npm test` (`tests/security.test.ts`, `tests/public-widget.test.ts`, `tests/admin.test.ts`, `tests/ingestion-security.test.ts`).
+
+## Suspending an account
+
+Admins can suspend a workspace from `/admin` (migration `0011_moderation.sql`). Its dashboard pages, authenticated API and public widget stop; nothing is deleted and it can be reinstated. The table is readable and writable only by the server. If the migration has not been run, nothing counts as suspended; any other database error fails the request instead of letting a suspended account through. Limits: queued ingestion jobs still finish, and the same person can register with a different Google account.

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { findFirstWorkspace } from "@/server/repositories/workspaces";
+import { isSuspended } from "@/server/services/suspension";
 import type { Workspace } from "@/types/assistant";
 
 export interface WorkspaceContext {
@@ -39,5 +40,6 @@ export async function requireWorkspaceContext(): Promise<WorkspaceContext> {
   if (!user) redirect("/login");
   const ctx = await getWorkspaceContext();
   if (!ctx) redirect("/onboarding");
+  if (await isSuspended(ctx.workspace.id)) redirect("/suspended");
   return ctx;
 }

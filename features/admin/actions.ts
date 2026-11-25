@@ -5,7 +5,11 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/admin";
 import { AppError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
-import { setWorkspacePlan } from "@/server/services/admin";
+import {
+  reinstateWorkspace,
+  setWorkspacePlan,
+  suspendWorkspace,
+} from "@/server/services/admin";
 
 export interface AdminFormState {
   error?: string;
@@ -39,4 +43,41 @@ export async function setPlanAction(
     });
     return { error: "Could not change the plan." };
   }
+}
+
+/** Shared by both moderation actions: re-check the admin, validate, run, report safely. */
+async function moderate(
+  fd: FormData,
+  run: (adminId: string, workspaceId: string) => Promise<void>,
+): Promise<AdminFormState> {
+  const admin = await requireAdmin();
+  const id = z.string().uuid().safeParse(fd.get("workspaceId"));
+  if (!id.success) return { error: "Invalid input." };
+  try {
+    await run(admin.id, id.data);
+    revalidatePath("/admin");
+    return {};
+  } catch (err) {
+    if (err instanceof AppError) return { error: err.message };
+    logger.error("admin_moderation_failed", {
+      message: err instanceof Error ? err.message : "unknown",
+    });
+    return { error: "That did not work. Has migration 0011 been run?" };
+  }
+}
+
+export async function suspendAction(
+  _prev: AdminFormState,
+  fd: FormData,
+): Promise<AdminFormState> {
+  return moderate(fd, (adminId, workspaceId) =>
+    suspendWorkspace(adminId, workspaceId, String(fd.get("reason") ?? "")),
+  );
+}
+
+export async function reinstateAction(
+  _prev: AdminFormState,
+  fd: FormData,
+): Promise<AdminFormState> {
+  return moderate(fd, reinstateWorkspace);
 }

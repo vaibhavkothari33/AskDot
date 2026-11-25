@@ -8,6 +8,7 @@ import { readLimitedJson } from "@/lib/api/body";
 import { isSameOriginRequest, WRITE_METHODS } from "@/lib/api/origin";
 import { LIMITS } from "@/lib/limits";
 import { rateLimit } from "@/lib/rate-limit";
+import { isSuspended } from "@/server/services/suspension";
 
 const MAX_BODY_BYTES = 64 * 1024;
 
@@ -31,6 +32,9 @@ export function apiRoute<P = Record<string, never>>(
       }
       const ctx = await getWorkspaceContext();
       if (!ctx) throw new AppError("unauthorized", "Sign in required.");
+      if (await isSuspended(ctx.workspace.id)) {
+        throw new AppError("forbidden", "This account is suspended.");
+      }
       if (WRITE_METHODS.has(req.method)) {
         // Per server instance, so a defence in depth rather than the main limit. Expensive
         // actions (chat, sources) have their own, shared limits.

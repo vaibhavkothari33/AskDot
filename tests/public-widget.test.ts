@@ -65,6 +65,7 @@ function harness(
     domains?: string[];
     allowLocalhost?: boolean;
     dailyCap?: number;
+    suspended?: boolean;
     convoVisitor?: string;
     config?: Awaited<ReturnType<PublicStore["widgetConfig"]>>;
   } = {},
@@ -120,6 +121,7 @@ function harness(
         : { allowed: true, hits: 1, retryAfterSeconds: 0 };
     },
     dailyCapFor: async () => opts.dailyCap ?? 100,
+    isSuspended: async () => opts.suspended ?? false,
   };
 
   const chatStore = {
@@ -277,6 +279,21 @@ describe("getPublicConfig", () => {
   it("refuses everyone until the owner adds a domain", async () => {
     const err = await reject(
       getPublicConfig(harness({ domains: [] }).deps, PUBLIC_ID, ORIGIN, cors()),
+    );
+    expect(err).toMatchObject({ code: "forbidden" });
+  });
+});
+
+describe("a suspended account", () => {
+  it("reports the widget as unavailable", async () => {
+    const h = harness({ suspended: true });
+    const config = await getPublicConfig(h.deps, PUBLIC_ID, ORIGIN, cors());
+    expect(config.available).toBe(false);
+  });
+
+  it("answers no visitor messages", async () => {
+    const err = await reject(
+      preparePublicMessage(harness({ suspended: true }).deps, args(), cors()),
     );
     expect(err).toMatchObject({ code: "forbidden" });
   });

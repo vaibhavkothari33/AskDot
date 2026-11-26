@@ -20,6 +20,9 @@ The product is called Askdot. The name is set in one place (`NEXT_PUBLIC_PRODUCT
 4. **Try it.** A preview chat answers from your knowledge and shows the sources it used.
 5. **Make it yours.** Choose the title, colour, position, welcome message, placeholder and starter questions, with a live preview.
 6. **Install it.** Add your website address, copy one snippet, paste it into your site.
+7. **See what happens.** Read visitor conversations and track answers used against your plan.
+
+**Portfolio shortcut.** Setting up an assistant about yourself? Press **Ask ChatGPT** or **Ask Claude**: the app opens with our prompt already in the chat box (press Enter if it has not sent). Paste the reply back, check it, and the assistant is created with its answers and welcome message.
 
 **For a website visitor**
 
@@ -31,7 +34,7 @@ A small chat button appears in the corner of the page. They ask a question and t
 - **Honest fallback.** If the content doesn't contain the answer, the visitor sees the owner's fallback message, not a guess.
 - **Strict tenant isolation.** One business can never see or retrieve another's data. This is enforced in the database (Row Level Security), in the code, and by tests.
 - **Prompt-injection resistant.** Text from web pages, files and visitors is treated as data, never as instructions.
-- **Cost controls.** Per-visitor, per-network and per-assistant limits (100 messages a day per assistant by default) protect the owner's AI credit.
+- **Cost controls.** Per-visitor and per-network rate limits, plus monthly and daily answer limits set by the plan (`lib/plans.ts`), protect against runaway AI spend.
 - **Privacy-minded.** Visitors are identified only by a random id in their own browser. Visitor chats are deleted after 30 days.
 
 ## How it works
@@ -91,7 +94,7 @@ app/                 pages and API routes (App Router)
   api/inngest/       endpoint the job runner calls
 components/          UI building blocks (ui/, assistant/, knowledge/, chat/, widget/, marketing/)
 features/            server actions
-jobs/                background jobs: ingest sources, purge old data
+jobs/                background jobs: ingest sources, purge old chats and rate-limit records
 lib/                 shared helpers: env, errors, limits, validation, domains, Supabase clients
 server/              server-only code
   ai/                chat model, embeddings, prompts, retrieval (provider adapters)
@@ -103,7 +106,7 @@ widget/src/          the embeddable chat widget (no React)
 supabase/            SQL migrations and SQL isolation tests
 scripts/             widget build, widget demo, illustration tool
 tests/               automated tests
-docs/                architecture, pricing, chat evaluation, local setup
+docs/                setup, deployment, architecture, security, pricing, SEO, chat evaluation
 ```
 
 ## Useful commands
@@ -127,18 +130,46 @@ docs/                architecture, pricing, chat evaluation, local setup
 - [docs/architecture.md](docs/architecture.md): how each part is built and why, with known limitations
 - [docs/pricing.md](docs/pricing.md): proposed plans and unit economics (USD)
 - [docs/chat-evaluation.md](docs/chat-evaluation.md): how to check answer quality before launch
+- [docs/security.md](docs/security.md): security review, findings and what is still open
 - [CLAUDE.md](CLAUDE.md): the product brief and working rules for AI coding agents
+
+## Plans and limits
+
+There is no paid checkout yet. Every workspace is on Free until an admin changes its plan from `/admin`. Limits per plan are in `lib/plans.ts`; whatever the plan says, an account can have at most 2 assistants unless it belongs to an admin.
+
+## Admin
+
+`/admin` is open only to the verified Google emails in `ADMIN_EMAILS` (empty means nobody). It shows accounts and usage, changes plans and suspends or reinstates accounts.
+
+## Database
+
+Run the SQL files in `supabase/migrations` in order (`0001` to `0011`), then the checks in `supabase/tests`, which should print only `PASS` lines.
 
 ## Status
 
-| Phase | Scope                                                                          | State |
-| ----- | ------------------------------------------------------------------------------ | ----- |
-| 0     | Foundations, design system                                                     | Done  |
-| 1     | Google sign-in, workspaces, assistants, dashboard                              | Done  |
-| 2     | Knowledge ingestion (URL, PDF, TXT, FAQ) with background jobs                  | Done  |
-| 3     | Grounded AI chat with streaming and a preview                                  | Done  |
-| 4     | Embeddable widget, allowed websites, limits, install and appearance tabs       | Done  |
-| 5     | Usage metering and plans, conversations dashboard, security review, monitoring | Next  |
+| Phase | Scope                                                                      | State       |
+| ----- | -------------------------------------------------------------------------- | ----------- |
+| 0     | Foundations, design system                                                 | Done        |
+| 1     | Google sign-in, workspaces, assistants, dashboard                          | Done        |
+| 2     | Knowledge ingestion (URL, PDF, TXT, FAQ) with background jobs              | Done        |
+| 3     | Grounded AI chat with streaming and a preview                              | Done        |
+| 4     | Embeddable widget, allowed websites, limits, install and appearance tabs   | Done        |
+| 5     | Usage metering and plans, conversations, admin, security review, retention | Done        |
+| 5     | Error monitoring and alerts, backup and restore test, pilot businesses     | Not started |
+
+## Before launch
+
+- [ ] Set `NEXT_PUBLIC_CONTACT_EMAIL` and redeploy. The privacy and terms pages show a placeholder without it.
+- [ ] Fix large uploads: the app accepts files up to 8 MB, but Vercel rejects request bodies over 4.5 MB. Lower the limit or upload directly to storage.
+- [ ] Run all migrations and `supabase/tests/rls*.sql` against the production database.
+- [ ] Publish the Google OAuth consent screen, so people outside the test list can sign in.
+- [ ] Run the [deployment checks](docs/deploy.md#5-check-it-worked) on the live site, including a website source reaching **Completed**.
+- [ ] Run the manual checklist in [docs/chat-evaluation.md](docs/chat-evaluation.md) with the real model.
+- [ ] Install the widget on an outside website and find that conversation in the dashboard.
+- [ ] Set up error monitoring, and test restoring a database backup.
+- [ ] Decide how to handle account deletion requests: there is no workspace deletion yet.
+
+Known limits: one web page per website source, no OCR for scanned PDFs, and chat transcripts are not restored after a page reload.
 
 The automated tests cover the logic around the model (retrieval scoping, prompt safety, fallbacks, limits, origin checks, the widget's behaviour). They do not call OpenAI, so answer quality still needs the manual checklist in `docs/chat-evaluation.md`.
 

@@ -16,9 +16,13 @@ import {
 } from "@/lib/portfolio-import";
 import { DEFAULT_FALLBACK } from "@/lib/validation/assistants";
 
+// `?q=` puts the prompt straight into the chat box. Whether it also sends is up to the app, so
+// the click still copies the prompt in case it is lost (for example at a sign-in screen).
+const QUERY = `?q=${encodeURIComponent(PORTFOLIO_PROMPT)}`;
+
 const AI_APPS = [
-  { name: "ChatGPT", href: "https://chatgpt.com/", logo: "/logos/openai.svg" },
-  { name: "Claude", href: "https://claude.ai/new", logo: "/logos/claude.svg" },
+  { name: "ChatGPT", href: `https://chatgpt.com/${QUERY}`, logo: "/logos/openai.svg" },
+  { name: "Claude", href: `https://claude.ai/new${QUERY}`, logo: "/logos/claude.svg" },
 ];
 
 /** Sends JSON to our own API and returns `data`, or throws the server's message. */
@@ -191,7 +195,7 @@ export function PortfolioSetup() {
         <Step
           n={1}
           title="Ask your AI"
-          hint="One click copies our prompt and opens the app. Paste it there and send."
+          hint="One click opens the app with our prompt already filled in. Press Enter if it hasn't sent."
         >
           <div className="grid gap-3 sm:grid-cols-2">
             {AI_APPS.map((app) => (
@@ -215,7 +219,7 @@ export function PortfolioSetup() {
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold">Ask {app.name}</span>
                   <span className="text-muted-foreground block text-xs">
-                    Copies the prompt first
+                    Prompt filled in for you
                   </span>
                 </span>
                 <ExternalLink
@@ -227,7 +231,7 @@ export function PortfolioSetup() {
           </div>
           <p className="text-muted-foreground text-sm" aria-live="polite">
             {copied
-              ? "Prompt copied. Paste it into the chat."
+              ? "Prompt copied too, in case the chat opens empty."
               : "Using another app? Press Copy the prompt and paste it anywhere."}
           </p>
         </Step>
@@ -416,7 +420,7 @@ export function PortfolioSetup() {
         <div className="border-border bg-surface rounded-[18px] border p-4">
           <p className="text-sm font-semibold">Good to know</p>
           <ul className="text-muted-foreground mt-2 list-disc space-y-1.5 pl-4 text-sm">
-            <li>Add your resume at the end of the prompt for better answers.</li>
+            <li>Share your resume in the same chat for better answers.</li>
             <li>Nothing is saved until you press Create.</li>
             <li>Visitors can see what you save, so leave out private details.</li>
           </ul>
